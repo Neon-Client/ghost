@@ -198,9 +198,11 @@ impl AccountSwitcher {
 
                 self.cookie_input.set_value(&cookies);
             }
+
             account::DroppedCookies::NoCookies => {
                 notifications::error("Accounts", "No login.live.com cookies in that file");
             }
+
             account::DroppedCookies::Unreadable(kind) => {
                 let message = match kind {
                     std::io::ErrorKind::PermissionDenied => "That file could not be opened",
@@ -222,12 +224,15 @@ impl AccountSwitcher {
                     self.last_scroll_time = animation::millis();
                 }
             }
+
             MouseState::Released => self.pressed = false,
+
             MouseState::Click if event.clicked(Button::Left) => {
                 self.pressed = true;
                 self.unfocus();
                 self.press(point);
             }
+
             MouseState::Click => {}
         }
     }
@@ -270,19 +275,24 @@ impl AccountSwitcher {
             } else {
                 Action::AddOffline
             }),
+
             KeyEvent::Key { key, modifiers } => {
                 field.key_pressed(*key, *modifiers);
             }
+
             KeyEvent::Char(character) => {
                 field.char_typed(*character);
             }
+
             KeyEvent::Paste(text) if cookie => match account::cookie_header(text) {
                 Some(cookies) => {
                     field.clear();
                     field.paste(&cookies);
                 }
+
                 None => notifications::error("Accounts", "No login.live.com cookies found"),
             },
+
             KeyEvent::Paste(text) => {
                 field.paste(text);
             }
@@ -328,11 +338,13 @@ impl AccountSwitcher {
     fn run(&mut self, act: Action) {
         match act {
             Action::Close => self.close(),
+
             Action::ShowAdd => {
                 self.adding = true;
                 self.remove_target = None;
                 self.last_click = None;
             }
+
             Action::ClickAccount(id, kind, needs_reauth) => {
                 let now = animation::millis();
                 let double_click = self.last_click.is_some_and(|(last_id, at)| {
@@ -355,13 +367,16 @@ impl AccountSwitcher {
                     self.last_click = Some((id, now));
                 }
             }
+
             Action::Login(id) => {
                 account::select(id);
                 self.selected = Some(id);
                 self.adding = false;
                 self.remove_target = None;
             }
+
             Action::AskRemove(id) => self.remove_target = Some(id),
+
             Action::ConfirmRemove(id) => {
                 account::remove(id);
 
@@ -371,7 +386,9 @@ impl AccountSwitcher {
 
                 self.remove_target = None;
             }
+
             Action::KeepAccount => self.remove_target = None,
+
             Action::SignInAgain(kind) => {
                 self.adding = true;
 
@@ -385,22 +402,29 @@ impl AccountSwitcher {
                     account::begin_microsoft();
                 }
             }
+
             Action::ShowTab(kind) => {
                 self.tab = kind;
                 self.offline_input.set_focused(kind == LoginKind::Offline);
             }
+
             Action::FocusInput => self.focus_input(),
+
             Action::PasteCookies => {
                 self.focus_input();
                 clipboard::request_paste();
             }
+
             Action::PickCookieFile => account::pick_file(),
             Action::OpenSignIn => account::open_sign_in(),
+
             Action::Copy(target, text) => {
                 clipboard::copy(text);
                 self.copied = Some((target, animation::millis()));
             }
+
             Action::BeginMicrosoft => account::begin_microsoft(),
+
             Action::BeginCookie => {
                 let cookies = self.cookie_input.value();
 
@@ -412,6 +436,7 @@ impl AccountSwitcher {
                 self.cookie_input.clear();
                 self.unfocus();
             }
+
             Action::AddOffline => {
                 let name = self.offline_input.value();
 
@@ -425,6 +450,7 @@ impl AccountSwitcher {
                 self.adding = false;
                 self.selected = None;
             }
+
             Action::CancelSignIn => {
                 account::cancel_auth();
                 self.signing_in = false;

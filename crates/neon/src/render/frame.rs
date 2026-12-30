@@ -66,6 +66,7 @@ pub(super) fn draw_hud(
             FRAME_RECORDED.store(true, Ordering::SeqCst);
             report_hud(try_draw_hud(env, surface));
         }
+
         Err(error) => {
             HUD_PENDING.store(true, Ordering::SeqCst);
             report_hud(Err(error));
@@ -208,6 +209,7 @@ fn with_renderer<T>(
 
     let renderer = match &mut *renderer {
         Some(renderer) => &mut renderer.0,
+
         None => {
             let created = Renderer::new(platform::create_device(env, api)?)?;
             &mut renderer.insert(RenderThreadOnly(created)).0

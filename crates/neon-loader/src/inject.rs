@@ -159,6 +159,7 @@ pub fn inject(pid: Pid, lib: &Path) -> Result<u64, InjectError> {
     let threads = list_threads(raw)?;
 
     let mut seized = Vec::with_capacity(threads.len());
+
     unsafe { libc::prctl(libc::PR_SET_DUMPABLE, 1, 0, 0, 0) };
 
     let result =
@@ -336,6 +337,7 @@ fn mapping_path_containing(maps: &str, addr: u64) -> Option<String> {
 
         if addr >= start && addr < end {
             let path = fields.last()?;
+
             if path.starts_with('/') {
                 return Some(path.to_string());
             }
@@ -385,6 +387,7 @@ fn run_until_return(
 
                 forward = Some(Signal::SIGSEGV);
             }
+
             WaitStatus::Stopped(_, Signal::SIGSTOP) | WaitStatus::PtraceEvent(..) => {}
             WaitStatus::Stopped(_, signal) => forward = Some(signal),
             status => return Err(InjectError::UnexpectedStop { pid: raw, status }),

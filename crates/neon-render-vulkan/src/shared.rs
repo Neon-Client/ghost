@@ -43,14 +43,14 @@ pub(crate) enum Garbage {
     Framebuffer(vk::Framebuffer),
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
 pub(crate) struct AttachmentKey {
     pub format: vk::Format,
     pub layout: vk::ImageLayout,
     pub load_op: vk::AttachmentLoadOp,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, Hash, PartialEq, Eq)]
 pub(crate) struct RenderPassKey {
     pub colors: Vec<AttachmentKey>,
     pub depth: Option<AttachmentKey>,
@@ -472,6 +472,7 @@ impl Shared {
         let allocation =
             match self.allocate("neon staging", requirements, MemoryLocation::CpuToGpu, true) {
                 Ok(allocation) => allocation,
+
                 Err(error) => {
                     unsafe { self.device.destroy_buffer(buffer, None) };
                     return Err(error);
@@ -546,9 +547,11 @@ impl Shared {
 
             match unsafe { self.device.allocate_descriptor_sets(&info) } {
                 Ok(sets) => return Ok(sets[0]),
+
                 Err(vk::Result::ERROR_OUT_OF_POOL_MEMORY | vk::Result::ERROR_FRAGMENTED_POOL) => {
                     state.slots[current].descriptor_pool_cursor = cursor + 1;
                 }
+
                 Err(result) => {
                     return Err(VulkanError::Call {
                         call: "vkAllocateDescriptorSets",
@@ -579,6 +582,7 @@ impl Shared {
 
         let cmd = match borrowed_cmd {
             Some(cmd) => cmd,
+
             None => {
                 let cmd = state.slots[current].cmd;
 
@@ -623,6 +627,7 @@ impl Shared {
 
                     barriers.buffer(tracked.buffer, &tracked.state, Usage::TRANSFER_WRITE);
                 }
+
                 Upload::Texture { dst, .. } => {
                     let tracked = dst.tracked();
 
@@ -648,6 +653,7 @@ impl Shared {
                         std::slice::from_ref(region),
                     );
                 },
+
                 Upload::Texture { dst, src, region } => unsafe {
                     self.device.cmd_copy_buffer_to_image(
                         cmd,
@@ -689,6 +695,7 @@ impl Shared {
 
                 true
             }
+
             Submission::HostSubmits(hand_over) => {
                 let raw = NonNull::new(cmd.as_raw() as *mut std::ffi::c_void);
 
@@ -698,6 +705,7 @@ impl Shared {
 
                 false
             }
+
             Submission::Borrowed(_) => false,
         };
 
@@ -784,13 +792,16 @@ impl Shared {
                     self.device.destroy_buffer(buffer, None);
                     free(state, allocation);
                 }
+
                 Garbage::Image(image, allocation) => {
                     self.device.destroy_image(image, None);
                     free(state, allocation);
                 }
+
                 Garbage::ImageView(view) => self.device.destroy_image_view(view, None),
                 Garbage::Sampler(sampler) => self.device.destroy_sampler(sampler, None),
                 Garbage::ShaderModule(module) => self.device.destroy_shader_module(module, None),
+
                 Garbage::Pipeline {
                     pipeline,
                     layout,
@@ -800,10 +811,12 @@ impl Shared {
                     self.device.destroy_pipeline_layout(layout, None);
                     self.device.destroy_descriptor_set_layout(set_layout, None);
                 }
+
                 Garbage::Timestamps(pool, event) => {
                     self.device.destroy_query_pool(pool, None);
                     self.device.destroy_event(event, None);
                 }
+
                 Garbage::Framebuffer(framebuffer) => {
                     self.device.destroy_framebuffer(framebuffer, None);
                 }
@@ -973,6 +986,7 @@ fn mapped(
 fn semaphore(point: Option<SyncPoint>) -> Result<Option<vk::Semaphore>, VulkanError> {
     match point {
         None => Ok(None),
+
         Some(SyncPoint::VkSemaphore(semaphore)) => {
             Ok(Some(vk::Semaphore::from_raw(semaphore.0.get())))
         }

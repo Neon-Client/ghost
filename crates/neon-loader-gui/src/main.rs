@@ -205,6 +205,7 @@ impl App {
         let target_h = self.ui.desired_height();
         let current_h = gpu.window.inner_size().height as f32 / gpu.window.scale_factor() as f32;
         let target_changed = (target_h - self.window_height).abs() > 0.5;
+
         let size_mismatch = (target_h - current_h).abs() > 0.5;
 
         if target_changed || (size_mismatch && self.resize_requested.elapsed() >= RESIZE_RETRY) {
@@ -343,6 +344,7 @@ impl ApplicationHandler for App {
     fn window_event(&mut self, event_loop: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
         match event {
             WindowEvent::CloseRequested => event_loop.exit(),
+
             WindowEvent::Resized(size) => {
                 if let Some(gpu) = &mut self.gpu
                     && let (Some(w), Some(h)) =
@@ -352,6 +354,7 @@ impl ApplicationHandler for App {
                     gpu.surface_size = [size.width, size.height];
                 }
             }
+
             WindowEvent::CursorMoved { position, .. } => {
                 if let Some(gpu) = &self.gpu {
                     let scale = gpu.window.scale_factor() as f32;
@@ -361,6 +364,7 @@ impl ApplicationHandler for App {
                     gpu.window.request_redraw();
                 }
             }
+
             WindowEvent::CursorLeft { .. } => {
                 self.ui.update_mouse(-1.0, -1.0);
 
@@ -368,6 +372,7 @@ impl ApplicationHandler for App {
                     gpu.window.request_redraw();
                 }
             }
+
             WindowEvent::MouseInput {
                 state: ElementState::Pressed,
                 button: MouseButton::Left,
@@ -385,9 +390,11 @@ impl ApplicationHandler for App {
 
                     match action {
                         WindowAction::None => {}
+
                         WindowAction::Drag => {
                             let _ = gpu.window.drag_window();
                         }
+
                         WindowAction::Minimize => gpu.window.set_minimized(true),
                         WindowAction::Close => event_loop.exit(),
                     }
@@ -395,6 +402,7 @@ impl ApplicationHandler for App {
                     gpu.window.request_redraw();
                 }
             }
+
             WindowEvent::MouseInput {
                 state: ElementState::Released,
                 button: MouseButton::Left,
@@ -402,9 +410,11 @@ impl ApplicationHandler for App {
             } => {
                 self.ui.on_mouse_up();
             }
+
             WindowEvent::RedrawRequested => {
                 self.render();
             }
+
             _ => {}
         }
     }

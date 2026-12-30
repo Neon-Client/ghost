@@ -39,6 +39,7 @@ pub fn profiles() -> Result<Vec<String>, ConfigError> {
     let listing = match fs::read_dir(&directory) {
         Ok(listing) => listing,
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(Vec::new()),
+
         Err(source) => {
             return Err(ConfigError::List {
                 path: directory,
@@ -122,10 +123,12 @@ fn try_load() -> Result<(), ConfigError> {
     let path = path::global()?;
     let text = match fs::read_to_string(&path) {
         Ok(text) => text,
+
         Err(error) if error.kind() == ErrorKind::NotFound => {
             log::debug!("No global config at {}, using defaults", path.display());
             return Ok(());
         }
+
         Err(source) => return Err(ConfigError::Read { path, source }),
     };
 
@@ -136,6 +139,7 @@ fn try_load() -> Result<(), ConfigError> {
 
             Ok(())
         }
+
         Err(source) => {
             keep_broken_copy(&path)?;
 

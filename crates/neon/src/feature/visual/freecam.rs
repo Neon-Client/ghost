@@ -123,6 +123,7 @@ impl Feature for FreecamFeature {
         let speed = self.speed.get();
 
         let (mut forward, mut strafe) = (f64::from(input.forward), f64::from(input.strafe));
+
         let length = forward.hypot(strafe);
 
         if length > 1.0 {

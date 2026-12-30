@@ -147,6 +147,7 @@ impl Feature for RefillFeature {
                     self.set_stage(Stage::Opening, Some(now + Self::sample(&self.start_delay)));
                 }
             }
+
             Stage::Opening => {
                 if self.due.is_some_and(|due| now < due) {
                     return Ok(());
@@ -169,6 +170,7 @@ impl Feature for RefillFeature {
                     Some(now + Self::sample(&self.start_delay)),
                 );
             }
+
             Stage::Refilling => {
                 if !inventory_open {
                     self.finish();
@@ -189,6 +191,7 @@ impl Feature for RefillFeature {
                     self.finish();
                 }
             }
+
             Stage::Closing => {
                 if self.due.is_some_and(|due| now < due) {
                     return Ok(());
@@ -200,6 +203,7 @@ impl Feature for RefillFeature {
 
                 self.finish();
             }
+
             Stage::Done => {}
         }
 

@@ -579,6 +579,7 @@ impl BindState {
                 Bound::Buffer { buffer, .. } => {
                     barriers.buffer(buffer.tracked.buffer, &buffer.tracked.state, usage)
                 }
+
                 Bound::View { image, .. } => barriers.image(
                     image.tracked.image,
                     image.tracked.aspect,
@@ -670,6 +671,7 @@ impl BindState {
                     Bound::Buffer { .. } => {
                         write.buffer_info(std::slice::from_ref(&buffer_infos[index]))
                     }
+
                     Bound::View { .. } | Bound::Sampler(_) => {
                         write.image_info(std::slice::from_ref(&image_infos[index]))
                     }
@@ -1026,6 +1028,7 @@ impl VulkanRenderPass {
                 encoder.device().cmd_end_render_pass(encoder.cmd);
             }
         }
+
         self.rendering = false;
     }
 
@@ -1252,9 +1255,11 @@ pub(crate) fn marker(encoder: &mut VulkanEncoder, marker: DebugMarker<'_>) {
             (DebugMarker::Insert(_), Some(info)) => {
                 debug_utils.cmd_insert_debug_utils_label(encoder.cmd, &info)
             }
+
             (DebugMarker::Push(_), Some(info)) => {
                 debug_utils.cmd_begin_debug_utils_label(encoder.cmd, &info)
             }
+
             (DebugMarker::Pop, _) => debug_utils.cmd_end_debug_utils_label(encoder.cmd),
             (DebugMarker::Insert(_) | DebugMarker::Push(_), None) => {}
         }
@@ -1281,6 +1286,7 @@ fn slot_usage(
         ResourceAccess::ReadOnly => {
             Usage::read(stages, vk::AccessFlags::SHADER_READ).in_layout(layout)
         }
+
         ResourceAccess::WriteOnly | ResourceAccess::ReadWrite => {
             Usage::write(stages, read_write).in_layout(layout)
         }

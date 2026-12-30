@@ -119,6 +119,7 @@ fn extract_version(token: &str) -> Option<&str> {
         .map(|part| part.trim_matches('.'))
         .find(|part| {
             let mut numbers = part.split('.');
+
             let major = numbers.next().unwrap_or_default();
             let minor = numbers.next();
 
@@ -149,6 +150,7 @@ fn jar_version(entry: &str) -> Option<&str> {
     }
 
     let directory = parent.rsplit(['/', '\\']).next()?;
+
     if directory == stem && extract_version(stem) == Some(stem) {
         return Some(stem);
     }
@@ -282,16 +284,22 @@ fn window_titles() -> std::collections::HashMap<u32, Vec<String>> {
             }
 
             let length = GetWindowTextLengthW(window);
+
             if length <= 0 {
                 return 1;
             }
 
             let mut pid = 0;
+
             GetWindowThreadProcessId(window, &mut pid);
+
             let mut title = vec![0; (length as usize + 1).min(32768)];
+
             let copied = GetWindowTextW(window, title.as_mut_ptr(), title.len() as i32);
+
             if pid != 0 && copied > 0 {
                 let titles = &mut *(data as *mut HashMap<u32, Vec<String>>);
+
                 titles
                     .entry(pid)
                     .or_default()
@@ -302,6 +310,7 @@ fn window_titles() -> std::collections::HashMap<u32, Vec<String>> {
     }
 
     let mut titles = HashMap::new();
+
     unsafe {
         EnumWindows(Some(collect), &mut titles as *mut _ as LPARAM);
     }

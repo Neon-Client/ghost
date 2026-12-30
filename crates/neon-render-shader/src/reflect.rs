@@ -57,6 +57,7 @@ pub(crate) fn check_bindings(name: &str, module: &Module) -> Result<(), ShaderEr
         }
 
         let (register, limit) = register_class(module, variable);
+
         if binding.binding >= limit {
             return Err(ShaderError::RegisterOutOfRange {
                 name: name.to_owned(),
@@ -155,12 +156,15 @@ pub(crate) fn reflect(
 fn resource_kind(variable: &GlobalVariable, ty: &Type) -> Option<(ResourceKind, ResourceAccess)> {
     match (variable.space, &ty.inner) {
         (AddressSpace::Uniform, _) => Some((ResourceKind::UniformBuffer, ResourceAccess::ReadOnly)),
+
         (AddressSpace::Storage { access }, _) => {
             Some((ResourceKind::StorageBuffer, storage_access(access)))
         }
+
         (AddressSpace::Handle, TypeInner::Sampler { .. }) => {
             Some((ResourceKind::Sampler, ResourceAccess::ReadOnly))
         }
+
         (
             AddressSpace::Handle,
             TypeInner::Image {
@@ -168,9 +172,11 @@ fn resource_kind(variable: &GlobalVariable, ty: &Type) -> Option<(ResourceKind, 
                 ..
             },
         ) => Some((ResourceKind::StorageTexture, storage_access(*access))),
+
         (AddressSpace::Handle, TypeInner::Image { .. }) => {
             Some((ResourceKind::SampledTexture, ResourceAccess::ReadOnly))
         }
+
         _ => None,
     }
 }
@@ -202,12 +208,14 @@ fn vertex_inputs(
                     inputs.push(input);
                 }
             }
+
             (None, TypeInner::Struct { members, .. }) => {
                 for member in members {
                     let Some(binding) = &member.binding else {
                         continue;
                     };
                     let inner = &module.types[member.ty].inner;
+
                     if let Some(input) =
                         vertex_input(name, entry_point, binding, member.name.as_deref(), inner)?
                     {
@@ -215,6 +223,7 @@ fn vertex_inputs(
                     }
                 }
             }
+
             (None, _) => {}
         }
     }

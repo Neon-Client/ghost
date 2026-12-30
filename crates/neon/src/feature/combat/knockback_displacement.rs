@@ -164,9 +164,11 @@ impl KnockbackDisplacementFeature {
 
         let push_x = target_position.x - player_position.x;
         let push_z = target_position.z - player_position.z;
+
         let push_length = push_x.hypot(push_z);
         let base_weight = if legacy { 0.4 } else { 0.2 };
         let carry_weight = if legacy { 0.5 } else { 0.25 };
+
         let push = Push {
             carry_x: target_velocity.x * carry_weight,
             carry_z: target_velocity.z * carry_weight,
@@ -433,6 +435,7 @@ impl Search<'_> {
         let radians = f64::from(yaw).to_radians();
         let knockback_x = push.carry_x + push.base_x - radians.sin() * strength;
         let knockback_z = push.carry_z + push.base_z + radians.cos() * strength;
+
         let speed = knockback_x.hypot(knockback_z);
 
         if speed < 0.05 {
@@ -442,6 +445,7 @@ impl Search<'_> {
         let direction_x = knockback_x / speed;
         let direction_z = knockback_z / speed;
         let target = self.target;
+
         let sample = |distance: f64| {
             (
                 target.x + direction_x * distance,
@@ -500,6 +504,7 @@ impl Search<'_> {
 
         let edge_proximity = (max_distance - first_void) / max_distance;
         let open_ratio = f64::from(open_void) / f64::from(FOLLOW_THROUGH_STEPS);
+
         let mut score = edge_proximity * 3.0 + open_ratio * 2.5 + speed * 2.0;
 
         if stepped_over_curb {
@@ -524,6 +529,7 @@ impl Search<'_> {
 
         let lower = (self.target.y + 0.2).floor();
         let upper = (self.target.y + 1.2).floor();
+
         let boxes = self
             .level
             .collisions(env, self.player, block_area(column, lower, upper))?;
@@ -604,6 +610,7 @@ fn sprint_input(env: &mut Env, player: &LocalPlayer) -> Result<Option<SprintInpu
         Some(silent) => {
             correct_movement_input(movement.forward, movement.strafe, silent.yaw, camera_yaw)
         }
+
         None => (movement.forward, movement.strafe),
     };
 

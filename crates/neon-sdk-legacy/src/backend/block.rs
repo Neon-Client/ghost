@@ -23,6 +23,7 @@ impl LegacyBackend {
                         &self.mappings.new_item_stack,
                         &[JValue::Object(&item)],
                     )?;
+
                     let name = call_string(env, &stack, &self.mappings.stack_display_name)
                         .ok()
                         .flatten()

@@ -32,16 +32,19 @@ impl Ease {
         match self {
             Self::Linear => t,
             Self::QuadOut => -t * (t - 2.0),
+
             Self::CubicOut => {
                 let t = t - 1.0;
 
                 t * t * t + 1.0
             }
+
             Self::CircOut => {
                 let t = t - 1.0;
 
                 (1.0 - t * t).sqrt()
             }
+
             Self::BackOut => {
                 let t = t - 1.0;
 

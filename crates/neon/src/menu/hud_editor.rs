@@ -200,6 +200,7 @@ impl HudEditor {
                     element.scale(),
                 ));
             }
+
             Some(&Drag::Resize {
                 element,
                 corner,
@@ -221,6 +222,7 @@ impl HudEditor {
 
                 element.set_placement(Placement::anchored_at(origin, size, viewport, scale));
             }
+
             None => {}
         }
     }

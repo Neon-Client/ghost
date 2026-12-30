@@ -203,6 +203,7 @@ impl Feature for ThrowPotFeature {
 
                 let health = player.health(env)?;
                 let max_health = player.max_health(env)?;
+
                 let count = self.needed(health, max_health, &pots);
 
                 if count == 0 {
@@ -213,6 +214,7 @@ impl Feature for ThrowPotFeature {
                 self.original_slot = Some(player.selected_slot(env)?);
                 self.set_stage(Stage::Switch, Some(now + Self::sample(&self.delay)));
             }
+
             Stage::Switch => {
                 let Some(&(slot, _)) = pots.first() else {
                     self.set_stage(
@@ -229,6 +231,7 @@ impl Feature for ThrowPotFeature {
 
                 self.set_stage(Stage::Throw, Some(now + Self::sample(&self.delay)));
             }
+
             Stage::Throw => {
                 let selected = player.selected_slot(env)?;
 
@@ -246,6 +249,7 @@ impl Feature for ThrowPotFeature {
                     );
                 }
             }
+
             Stage::SwitchBack => return self.finish(env, Some(&player)),
             Stage::Done => {}
         }

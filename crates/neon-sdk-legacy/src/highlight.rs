@@ -354,6 +354,7 @@ fn run_mask_pass<'local>(
             mask.bind_framebuffer(env, classes, Some(flatten.coverage.fbo))?;
             mask.clear();
         }
+
         None => mask.bind_framebuffer(env, classes, Some(mask.target.fbo))?,
     }
 
@@ -549,6 +550,7 @@ impl MaskTarget {
     ) -> Result<(), JvmError> {
         match self.route {
             StateRoute::Direct => unsafe { self.gl.use_program(program) },
+
             StateRoute::LabyMod => {
                 labymod::use_program(env, classes, program.map_or(0, |program| program.0.get()))?;
             }
@@ -654,6 +656,7 @@ fn allocate_texture(
                 glow::PixelUnpackData::Slice(None),
             );
         },
+
         StateRoute::LabyMod => labymod::allocate_texture(
             env,
             classes,
@@ -710,6 +713,7 @@ fn create_color_target(
                 0,
             );
         },
+
         StateRoute::LabyMod => labymod::attach_color_texture(
             env,
             classes,
@@ -862,6 +866,7 @@ fn compile_program(
 
         gl.shader_source(vs, vertex_source);
         gl.compile_shader(vs);
+
         if !gl.get_shader_compile_status(vs) {
             gl.delete_shader(vs);
             return None;
@@ -871,6 +876,7 @@ fn compile_program(
 
         gl.shader_source(fs, fragment_source);
         gl.compile_shader(fs);
+
         if !gl.get_shader_compile_status(fs) {
             gl.delete_shader(vs);
             gl.delete_shader(fs);
@@ -938,6 +944,7 @@ fn resolve_proc(
             Some(provider) => {
                 call_method(env, provider, &MODERN_GET_ADDRESS, &[JValue::Object(&name)])?.j()?
             }
+
             None => classes
                 .call_static(env, &LEGACY_GET_ADDRESS, &[JValue::Object(&name)])?
                 .j()?,

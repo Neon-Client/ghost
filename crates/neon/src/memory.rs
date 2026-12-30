@@ -62,6 +62,7 @@ impl WipingAllocator {
             Ordering::Acquire,
         ) {
             Ok(_) => state,
+
             Err(existing) => {
                 unsafe { erase_and_release(state.cast(), size_of::<State>()) };
                 existing

@@ -21,6 +21,7 @@ pub fn apply_events(text: &mut String, caret: &mut usize, events: &[Event]) -> E
                 *caret += inserted.chars().count();
                 outcome.changed = true;
             }
+
             Event::Key {
                 key, pressed: true, ..
             } => apply_key(text, caret, *key, &mut outcome),
@@ -41,6 +42,7 @@ fn apply_key(text: &mut String, caret: &mut usize, key: Key, outcome: &mut EditO
             *caret -= 1;
             outcome.changed = true;
         }
+
         Key::Delete if *caret < text.chars().count() => {
             let start = byte_index(text, *caret);
             let end = byte_index(text, *caret + 1);
@@ -48,6 +50,7 @@ fn apply_key(text: &mut String, caret: &mut usize, key: Key, outcome: &mut EditO
             text.replace_range(start..end, "");
             outcome.changed = true;
         }
+
         Key::ArrowLeft => *caret = caret.saturating_sub(1),
         Key::ArrowRight => *caret = (*caret + 1).min(text.chars().count()),
         Key::Home => *caret = 0,

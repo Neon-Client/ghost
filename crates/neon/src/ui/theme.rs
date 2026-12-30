@@ -104,16 +104,19 @@ impl Theme {
                 self.first = first;
                 self.second = second;
             }
+
             (ColorScheme::Rainbow, Some((_, _, _, _, saturation, speed))) => {
                 let time = animation::wall_millis() as f64 * speed;
 
                 self.first = rainbow(time, 0, saturation);
                 self.second = rainbow(time, 1000, saturation);
             }
+
             (ColorScheme::Neon, _) => {
                 self.first = NEON_FIRST;
                 self.second = NEON_SECOND;
             }
+
             _ => {
                 self.first = self.accent;
                 self.second = self.global_second;

@@ -73,6 +73,7 @@ impl std::fmt::Display for FontError {
             Self::InvalidFont { weight, source } => {
                 write!(formatter, "invalid {weight:?} font: {source}")
             }
+
             Self::InvalidFace { source } => write!(formatter, "invalid font face: {source}"),
         }
     }

@@ -762,6 +762,7 @@ impl<B: Backend> RenderPass<'_, B> {
         if self.state.is_current(pipeline.shared_layout()) {
             return Ok(());
         }
+
         self.check_targets(pipeline)?;
 
         self.enter_pipeline(pipeline.label(), DEFAULT_RENDER_GROUP);
@@ -962,6 +963,7 @@ impl<B: Backend> ComputePass<'_, B> {
 
     pub fn dispatch(&mut self, x: u32, y: u32, z: u32) -> Result<(), Error<B>> {
         self.require_pipeline()?;
+
         if x == 0 || y == 0 || z == 0 {
             return Err(PassError::EmptyDispatch { x, y, z }.into());
         }

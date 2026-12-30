@@ -188,6 +188,7 @@ impl ModernBackend {
                 .classes
                 .static_field(env, &MOJANG.entity.enchantment_registry)?
                 .l()?;
+
             let enchantments = call_method(
                 env,
                 &registries,
@@ -199,6 +200,7 @@ impl ModernBackend {
                 .classes
                 .static_field(env, &MOJANG.entity.knockback_enchantment)?
                 .l()?;
+
             let knockback = call_method(
                 env,
                 &enchantments,

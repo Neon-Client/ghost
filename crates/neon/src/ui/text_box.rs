@@ -75,6 +75,7 @@ impl TextBox {
                 self.selection = None;
                 true
             }
+
             Key::Delete => {
                 if self.has_selection() {
                     self.delete_selection();
@@ -89,6 +90,7 @@ impl TextBox {
                 self.selection = None;
                 true
             }
+
             Key::ArrowLeft => {
                 let target = if ctrl {
                     self.previous_word(self.caret)
@@ -99,6 +101,7 @@ impl TextBox {
                 self.move_caret(target, shift);
                 true
             }
+
             Key::ArrowRight => {
                 let target = if ctrl {
                     self.next_word(self.caret)
@@ -109,28 +112,34 @@ impl TextBox {
                 self.move_caret(target, shift);
                 true
             }
+
             Key::A if ctrl => {
                 self.selection = Some((0, self.text.len()));
                 self.caret = self.text.len();
                 true
             }
+
             Key::C if ctrl && self.has_selection() => {
                 clipboard::copy(self.selected_text());
                 true
             }
+
             Key::X if ctrl && self.has_selection() => {
                 clipboard::copy(self.selected_text());
                 self.delete_selection();
                 true
             }
+
             Key::V if ctrl => {
                 clipboard::request_paste();
                 true
             }
+
             Key::Escape | Key::Enter => {
                 self.focused = false;
                 true
             }
+
             _ => false,
         }
     }

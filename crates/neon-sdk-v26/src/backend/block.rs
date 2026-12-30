@@ -36,6 +36,7 @@ impl ModernBackend {
                         &[JValue::Object(&item)],
                     )?;
                     let name = call_object(env, &stack, &MOJANG.world.stack_hover_name)?;
+
                     let name = call_string(env, &name, &MOJANG.world.component_string)?
                         .unwrap_or_else(|| id.clone());
                     let places_block =

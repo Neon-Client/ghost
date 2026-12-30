@@ -907,6 +907,7 @@ pub(crate) fn is_visible(
 
             BlockState((raw & 0xFFF) << 4 | (raw >> 12 & 0xF))
         }
+
         _ => {
             let id = classes
                 .call_static(env, &mappings.get_id_from_block, &[JValue::Object(value)])?

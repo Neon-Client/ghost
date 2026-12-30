@@ -258,6 +258,7 @@ fn to_pixels(env: &mut Env, x: f64, y: f64) -> Result<Pos2, InputError> {
         let window = window(env)?;
         let pixels = window_width(env, &window, "getWidth")?;
         let points = window_width(env, &window, "getScreenWidth")?;
+
         let density = f64::from(pixels) / f64::from(points);
 
         Ok(pos2((x * density) as f32, (y * density) as f32))

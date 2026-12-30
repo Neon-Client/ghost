@@ -86,11 +86,13 @@ impl Slot {
             | (Kind::Double, Value::Double(_)) => true,
             (Kind::Reference(_), Value::Object(object)) => match &self.class {
                 _ if object.is_null() => true,
+
                 Some(class) => {
                     let class: &JClass = class;
 
                     env.is_instance_of(object, class)?
                 }
+
                 None => false,
             },
             _ => false,

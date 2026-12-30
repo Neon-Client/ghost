@@ -430,9 +430,11 @@ fn validate_depth_target<B: Backend>(
 ) -> Result<(), Error<B>> {
     match (descriptor.depth, descriptor.depth_format) {
         (Some(_), None) => Err(TextureError::MissingDepthFormat.into()),
+
         (_, Some(format)) if !format.is_depth() => {
             Err(TextureError::NotDepthFormat { format }.into())
         }
+
         _ => Ok(()),
     }
 }

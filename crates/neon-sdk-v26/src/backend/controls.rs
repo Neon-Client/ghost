@@ -264,6 +264,7 @@ impl ModernBackend {
                 .i()?;
 
             let mut event: SDL_Event = unsafe { mem::zeroed() };
+
             event.key = SDL_KeyboardEvent {
                 r#type: if down {
                     SDL_EVENT_KEY_DOWN

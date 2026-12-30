@@ -240,24 +240,28 @@ fn parse_path(data: &str, view: f32) -> Vec<[[f32; 2]; 4]> {
                 start = current;
                 command = 'L';
             }
+
             'L' => {
                 let to = [take(), take()];
 
                 segments.push(line(current, to));
                 current = to;
             }
+
             'H' => {
                 let to = [take(), current[1]];
 
                 segments.push(line(current, to));
                 current = to;
             }
+
             'V' => {
                 let to = [current[0], take()];
 
                 segments.push(line(current, to));
                 current = to;
             }
+
             'C' => {
                 let first = [take(), take()];
                 let second = [take(), take()];
@@ -266,6 +270,7 @@ fn parse_path(data: &str, view: f32) -> Vec<[[f32; 2]; 4]> {
                 segments.push([scale(current), scale(first), scale(second), scale(to)]);
                 current = to;
             }
+
             _ => index += 1,
         }
     }

@@ -466,6 +466,7 @@ fn fov_circle_radius(fov_degrees: f32, focal_y: f32, screen_height: f32) -> Opti
 fn aim_point_for(mode: AimPoint, bounds: Aabb, eye: Vec3, look: Vec3) -> Vec3 {
     match mode {
         AimPoint::Closest => inset_by(bounds, AIM_INSET).closest_point(eye),
+
         AimPoint::Crosshair => {
             let inset = inset_aabb(bounds, 0.1);
             let depth = (bounds.center() - eye).dot(look).max(0.0);
@@ -473,7 +474,9 @@ fn aim_point_for(mode: AimPoint, bounds: Aabb, eye: Vec3, look: Vec3) -> Vec3 {
 
             inset.closest_point(ray_point)
         }
+
         AimPoint::Center => bounds.center(),
+
         AimPoint::Head => {
             let center = bounds.center();
 
@@ -524,6 +527,7 @@ fn offset_point(point: Vec3, bounds: Aabb, eye: Vec3, offset: Offset) -> Vec3 {
         ..point - eye
     };
     let length = towards.horizontal_length();
+
     let side = if length > 1.0E-6 {
         Vec3 {
             x: -towards.z / length,
@@ -552,6 +556,7 @@ fn inset_by(bounds: Aabb, amount: f64) -> Aabb {
             (middle, middle)
         }
     };
+
     let (min_x, max_x) = shrink(bounds.min.x, bounds.max.x, center.x);
     let (min_y, max_y) = shrink(bounds.min.y, bounds.max.y, center.y);
     let (min_z, max_z) = shrink(bounds.min.z, bounds.max.z, center.z);

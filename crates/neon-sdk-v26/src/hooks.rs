@@ -359,6 +359,7 @@ pub(crate) fn install_camera_hooks(
                 Some(Value::Float(distance)) if disables_camera_clipping() => {
                     Outcome::Return(Value::Float(*distance))
                 }
+
                 _ => Outcome::Proceed,
             })
         },
@@ -702,6 +703,7 @@ fn install_keyboard_input(env: &mut Env, classes: &GameClasses) -> Result<(), Sd
                 if input_override.force_forward {
                     fwd = true;
                 }
+
                 if input_override.force_jump {
                     jump = true;
                 }

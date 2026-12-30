@@ -170,6 +170,7 @@ impl Tremor {
 
         let slip = if fastrand::f32() < 0.05 { 1.8 } else { 1.0 };
         let impulse = self.angular() * self.tension * 1.4;
+
         let swing = impulse * slip * (0.55 + fastrand::f32() * 0.45) * self.side;
 
         self.velocity.yaw += self.axis.cos() * horizontal * swing;
@@ -190,6 +191,7 @@ impl Tremor {
         let friction = 2.0 * self.damping * angular;
         let steps = (dt / 0.002).ceil().max(1.0);
         let h = dt / steps;
+
         let noise = if clicking {
             self.tension * angular.powf(1.5) * 0.3 * h.sqrt()
         } else {
@@ -488,6 +490,7 @@ impl AutoClickerFeature {
                         || (self.break_blocks.get() && minecraft.is_crosshair_on_block(env)?)
                         || is_aiming_at_bot(env, minecraft)?
                 }
+
                 Button::Right => match self.matches_right_limit(env, player)? {
                     Some(matched) => !matched,
                     None => self.allow_item_use.get() && is_holding_usable_item(env, player)?,
@@ -548,6 +551,7 @@ impl AutoClickerFeature {
             };
 
             minecraft.press(env, mouse_button, down)?;
+
             if button == Button::Left && down {
                 autoblock::notify_left_click();
                 self.jitter();
@@ -579,6 +583,7 @@ impl AutoClickerFeature {
         cycle.next_edge = Some(settings.next_due(edge, now, settings.edge_delay(next_rate)));
 
         minecraft.press(env, mouse_button, cycle.down)?;
+
         if button == Button::Left && cycle.down {
             autoblock::notify_left_click();
             self.jitter();

@@ -108,8 +108,10 @@ impl UnloadReport {
         if report.nonce == 0 {
             return None;
         }
+
         report.status = UnloadStatus::decode(u32::from_le_bytes(bytes[24..28].try_into().ok()?))?;
         report.native_code = i32::from_le_bytes(bytes[28..32].try_into().ok()?);
+
         if bytes.len() == Self::SIZE {
             report.image_device = u64::from_le_bytes(bytes[32..40].try_into().ok()?);
             report.image_inode = u64::from_le_bytes(bytes[40..48].try_into().ok()?);

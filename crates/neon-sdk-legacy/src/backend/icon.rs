@@ -194,6 +194,7 @@ impl LegacyBackend {
         );
 
         let mut pixels = vec![0u8; SIZE * SIZE * 4];
+
         let buffer = unsafe { env.new_direct_byte_buffer(pixels.as_mut_ptr(), pixels.len())? };
 
         for batch in stacks.chunks(COLUMNS * COLUMNS) {

@@ -82,12 +82,15 @@ impl Backend for ModernBackend {
         match method {
             GameMethod::GameTick => MOJANG.client.tick,
             GameMethod::Frame => MOJANG.client.frame,
+
             GameMethod::BeforeHand if self.version == GameVersion::V26_2 => {
                 MOJANG.render.render_item_in_hand
             }
+
             GameMethod::AfterHand if self.version == GameVersion::V26_2 => {
                 MOJANG.render.render_level
             }
+
             GameMethod::BeforeHand => MOJANG.render.render_hud_3d,
             GameMethod::AfterHand => MOJANG.render.render_hud_3d,
             GameMethod::SendChatMessage => MOJANG.network.send_chat,

@@ -317,7 +317,9 @@ impl Context {
 
                 self.pointer.position = Some(position);
             }
+
             Event::PointerGone => self.pointer.position = None,
+
             Event::PointerButton {
                 pos,
                 button,
@@ -336,11 +338,14 @@ impl Context {
                     }
                 }
             }
+
             Event::Scroll(amount) => self.pointer.scroll += amount,
+
             Event::WindowFocused(false) => {
                 self.pointer.down = [false; BUTTONS];
                 self.focus = None;
             }
+
             Event::WindowFocused(true) => {}
             key_or_text => self.key_events.push(key_or_text),
         }

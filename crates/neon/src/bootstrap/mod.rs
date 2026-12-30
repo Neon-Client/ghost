@@ -34,6 +34,7 @@ pub fn bootstrap() -> bool {
             neon_jvm::enable_all();
             wait_for_shutdown();
         }
+
         Ok(Err(error)) => log::error!("Neon failed to start: {error} ({error:?})"),
         Err(_) => log::error!("Neon worker panicked"),
     }

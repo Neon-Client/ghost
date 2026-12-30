@@ -77,6 +77,7 @@ impl CookieJar {
 
     fn store_set_cookie(&mut self, request_host: &str, header: &str) {
         let mut parts = header.split(';');
+
         let Some(pair) = parts.next() else {
             return;
         };
@@ -188,6 +189,7 @@ fn encode(value: &str) -> String {
             b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
                 out.push(byte as char);
             }
+
             _ => out.push_str(&format!("%{byte:02X}")),
         }
     }
@@ -339,13 +341,16 @@ pub fn run_microsoft(
 
         match body["error"].as_str() {
             Some("authorization_pending") => continue,
+
             Some("slow_down") => {
                 interval += 5;
                 continue;
             }
+
             Some("authorization_declined" | "access_denied") => {
                 return Err(AuthError::DeviceDeclined);
             }
+
             Some("expired_token") => return Err(AuthError::DeviceExpired),
             _ => return Err(unexpected("token", code)),
         }
@@ -766,12 +771,14 @@ fn decode(value: &str) -> String {
                         out.push(byte);
                         index += 3;
                     }
+
                     None => {
                         out.push(b'%');
                         index += 1;
                     }
                 }
             }
+
             byte => {
                 out.push(byte);
                 index += 1;

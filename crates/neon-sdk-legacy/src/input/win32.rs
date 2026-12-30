@@ -112,6 +112,7 @@ pub(crate) fn is_key_held(
 ) -> Result<bool, SdkError> {
     let user32 = User32::get()?;
     let virtual_key = virtual_key(&user32, key)?;
+
     let state = unsafe { (user32.get_async_key_state)(virtual_key as i32) };
 
     Ok((state as u16 & 0x8000) != 0)
@@ -133,6 +134,7 @@ pub(crate) fn press_key(
     } else {
         (WM_KEYUP, 0b11)
     };
+
     let lparam = 1 | (scancode << 16) | (extended << 24) | (transition << 30);
 
     let posted = unsafe { (user32.post_message_w)(hwnd, message, virtual_key as usize, lparam) };

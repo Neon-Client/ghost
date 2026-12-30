@@ -407,10 +407,12 @@ unsafe fn apply_fixed_state(gl: &glow::Context, program: &Program) {
 
         match program.cull_mode {
             CullMode::None => gl.disable(glow::CULL_FACE),
+
             CullMode::Front => {
                 gl.enable(glow::CULL_FACE);
                 gl.cull_face(glow::FRONT);
             }
+
             CullMode::Back => {
                 gl.enable(glow::CULL_FACE);
                 gl.cull_face(glow::BACK);

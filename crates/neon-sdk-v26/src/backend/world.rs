@@ -364,6 +364,7 @@ impl ModernBackend {
 
                     let half = match halves.get(&id) {
                         Some(half) => *half,
+
                         None => {
                             let half = self.bed_half(env, &state)?;
 
@@ -474,6 +475,7 @@ impl ModernBackend {
                     Some(previous) => {
                         call_method(env, &previous, &OR, &[JValue::Object(&predicate)])?.l()?
                     }
+
                     None => predicate,
                 });
             }

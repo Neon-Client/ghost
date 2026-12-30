@@ -268,12 +268,15 @@ pub(super) fn on_key(event: &KeyEvent, number: &dyn NumberControl, text_box: &mu
                 sync_text(number, text_box);
             }
         }
+
         KeyEvent::Char(ch) if "0123456789.+- ".contains(*ch) => {
             text_box.char_typed(*ch);
         }
+
         KeyEvent::Paste(text) => {
             text_box.paste(text);
         }
+
         _ => {}
     }
 }

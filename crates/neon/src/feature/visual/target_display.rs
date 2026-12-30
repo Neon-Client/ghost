@@ -231,6 +231,7 @@ impl Feature for TargetDisplayFeature {
         let health_width = canvas.text_width(&health_text, FontFace::Semibold, HEALTH_SIZE);
         let badge_width = health_width + 2.5 * 2.0;
         let name_width = canvas.text_width(&snapshot.name, FontFace::Semibold, NAME_SIZE);
+
         let body_width = (name_width + NAME_BADGE_GAP + badge_width).clamp(88.0, 200.0);
 
         const HEAD_SIZE: f32 = 30.0;
@@ -242,6 +243,7 @@ impl Feature for TargetDisplayFeature {
         let scale = element.scale();
         let content_left = HEAD_PAD + HEAD_SIZE + 3.0;
         let panel_width = content_left + body_width + PANEL_PADDING;
+
         let size = [panel_width * scale, PANEL_HEIGHT * scale];
 
         element.report(size);

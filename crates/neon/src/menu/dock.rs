@@ -671,16 +671,19 @@ impl BottomDock {
 
                 true
             }
+
             KeyEvent::Key { key, modifiers } => {
                 self.search.key_pressed(*key, *modifiers);
 
                 true
             }
+
             KeyEvent::Char(ch) => {
                 self.search.char_typed(*ch);
 
                 true
             }
+
             KeyEvent::Paste(text) => {
                 self.search.paste(text);
 

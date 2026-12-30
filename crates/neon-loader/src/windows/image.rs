@@ -432,18 +432,21 @@ impl Image {
 
                 match kind {
                     0 => {} // IMAGE_REL_BASED_ABSOLUTE, padding
+
                     10 => {
                         // IMAGE_REL_BASED_DIR64
                         let value = u64_at(&self.bytes, target)?.wrapping_add(delta);
 
                         self.bytes[target..target + 8].copy_from_slice(&value.to_le_bytes());
                     }
+
                     3 => {
                         // IMAGE_REL_BASED_HIGHLOW
                         let value = u32_at(&self.bytes, target)?.wrapping_add(delta as u32);
 
                         self.bytes[target..target + 4].copy_from_slice(&value.to_le_bytes());
                     }
+
                     _ => {
                         return Err(ImageError::RelocationType {
                             kind,

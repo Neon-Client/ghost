@@ -420,12 +420,15 @@ fn handle_key(event: &KeyEvent, range: &dyn RangeControl, text_box: &mut TextBox
                 sync_text(range, text_box, is_left);
             }
         }
+
         KeyEvent::Char(ch) if "0123456789.+- ".contains(*ch) => {
             text_box.char_typed(*ch);
         }
+
         KeyEvent::Paste(text) => {
             text_box.paste(text);
         }
+
         _ => {}
     }
 }

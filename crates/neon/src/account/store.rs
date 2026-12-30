@@ -49,6 +49,7 @@ fn key() -> Result<Zeroizing<[u8; crypto::KEY_LEN]>, StoreError> {
                 return Ok(Zeroizing::new(key));
             }
         }
+
         Err(error) if error.kind() == ErrorKind::NotFound => {}
         Err(source) => return Err(StoreError::Key { path, source }),
     }
@@ -64,9 +65,11 @@ pub fn load() -> Result<Vec<Account>, StoreError> {
     let path = file()?;
     let blob = match fs::read(&path) {
         Ok(blob) => blob,
+
         Err(error) if error.kind() == ErrorKind::NotFound => {
             return Ok(Vec::new());
         }
+
         Err(source) => return Err(StoreError::Read { path, source }),
     };
 

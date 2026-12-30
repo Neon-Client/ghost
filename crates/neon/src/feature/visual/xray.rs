@@ -129,10 +129,12 @@ impl Feature for XRayFeature {
                     revision: None,
                 });
             }
+
             Some(session) if !session.level.is_same(env, &level)? => {
                 session.level = level.duplicate(env)?;
                 session.revision = None;
             }
+
             Some(_) => {}
         }
 

@@ -222,6 +222,7 @@ pub(crate) fn detour(
                     );
                     patched[index] = true;
                 }
+
                 _ => push_attribute(&mut body, attribute, info),
             }
         }
@@ -331,6 +332,7 @@ fn prologue(
 
     match &returns {
         Kind::Void => {}
+
         Kind::Reference(name) => {
             let class = pool.class(name)?;
 
@@ -338,6 +340,7 @@ fn prologue(
             early_return.extend_from_slice(&[0x03, 0x32, 0xc0]); // iconst_0, aaload, checkcast
             push_u16(&mut early_return, class);
         }
+
         kind => {
             push_wide(&mut early_return, 0x19, primitive_local); // aload
             early_return.extend_from_slice(&[0x03, 0x2f]); // iconst_0, laload
@@ -369,6 +372,7 @@ fn push_wide(code: &mut Vec<u8>, opcode: u8, local: u16) {
 fn push_widening(pool: &mut Pool, code: &mut Vec<u8>, kind: &Kind) -> Result<(), ClassFileError> {
     match kind {
         Kind::Long => {}
+
         Kind::Float => {
             let bits = pool.method("java/lang/Float", "floatToRawIntBits", "(F)I")?;
 
@@ -376,12 +380,14 @@ fn push_widening(pool: &mut Pool, code: &mut Vec<u8>, kind: &Kind) -> Result<(),
             push_u16(code, bits);
             code.push(0x85); // i2l
         }
+
         Kind::Double => {
             let bits = pool.method("java/lang/Double", "doubleToRawLongBits", "(D)J")?;
 
             code.push(0xb8); // invokestatic
             push_u16(code, bits);
         }
+
         _ => code.push(0x85), // i2l
     }
 
@@ -391,6 +397,7 @@ fn push_widening(pool: &mut Pool, code: &mut Vec<u8>, kind: &Kind) -> Result<(),
 fn push_narrowing(pool: &mut Pool, code: &mut Vec<u8>, kind: &Kind) -> Result<(), ClassFileError> {
     match kind {
         Kind::Long => {}
+
         Kind::Float => {
             let value = pool.method("java/lang/Float", "intBitsToFloat", "(I)F")?;
 
@@ -398,12 +405,14 @@ fn push_narrowing(pool: &mut Pool, code: &mut Vec<u8>, kind: &Kind) -> Result<()
             code.push(0xb8); // invokestatic
             push_u16(code, value);
         }
+
         Kind::Double => {
             let value = pool.method("java/lang/Double", "longBitsToDouble", "(J)D")?;
 
             code.push(0xb8); // invokestatic
             push_u16(code, value);
         }
+
         _ => code.push(0x88), // l2i
     }
 
@@ -426,20 +435,25 @@ fn read_pool<'a>(
 
                 utf8[index] = Some(reader.take(usize::from(length))?);
             }
+
             3 | 4 | 9..=12 | 17 | 18 => {
                 reader.take(4)?;
             }
+
             5 | 6 => {
                 // long and double take two pool slots
                 reader.take(8)?;
                 slots = 2;
             }
+
             7 | 8 | 16 | 19 | 20 => {
                 reader.take(2)?;
             }
+
             15 => {
                 reader.take(3)?;
             }
+
             tag => return Err(ClassFileError::UnknownConstant { tag }),
         }
 
@@ -515,13 +529,16 @@ fn patch_code(
 
         let info = match utf8_at(utf8, attribute) {
             Some(b"LineNumberTable") => patch_table(info, 4, shift, false)?,
+
             Some(b"LocalVariableTable" | b"LocalVariableTypeTable") => {
                 patch_table(info, 10, shift, true)?
             }
+
             Some(b"StackMapTable") if frames.is_some() => {
                 has_stack_map = true;
                 patch_stack_map(info, shift, prologue.resume)?
             }
+
             _ => info.to_vec(),
         };
 
@@ -535,6 +552,7 @@ fn patch_code(
             push_attribute(&mut patched, attribute_name, &table);
             1
         }
+
         _ => 0,
     };
 
@@ -599,6 +617,7 @@ fn patch_stack_map(info: &[u8], shift: u16, resume: u16) -> Result<Vec<u8>, Clas
                     push_u16(&mut output, delta);
                 }
             }
+
             64..=127 => {
                 let delta = u16::from(frame_type - 64) + added;
 
@@ -611,15 +630,18 @@ fn patch_stack_map(info: &[u8], shift: u16, resume: u16) -> Result<Vec<u8>, Clas
 
                 copy_types(&mut reader, &mut output, 1, shift)?;
             }
+
             247..=255 => {
                 output.push(frame_type);
                 push_u16(&mut output, reader.u16()? + added);
 
                 match frame_type {
                     247 => copy_types(&mut reader, &mut output, 1, shift)?,
+
                     252..=254 => {
                         copy_types(&mut reader, &mut output, u16::from(frame_type - 251), shift)?
                     }
+
                     255 => {
                         for _ in 0..2 {
                             let count = reader.u16()?;
@@ -628,9 +650,11 @@ fn patch_stack_map(info: &[u8], shift: u16, resume: u16) -> Result<Vec<u8>, Clas
                             copy_types(&mut reader, &mut output, count, shift)?;
                         }
                     }
+
                     _ => {}
                 }
             }
+
             frame_type => return Err(ClassFileError::UnknownFrame { frame_type }),
         }
     }

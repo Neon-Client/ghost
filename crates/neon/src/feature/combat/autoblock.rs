@@ -209,6 +209,7 @@ impl Feature for AutoBlockFeature {
             self.state.blink_ticks += 1;
 
             let max_ticks = self.max_blink_ticks(self.state.cycle.as_ref().map(|cycle| cycle.rate));
+
             if self.state.blink_ticks >= max_ticks {
                 self.state.dispatch_packets();
             }
@@ -230,6 +231,7 @@ impl Feature for AutoBlockFeature {
 
         if let Some(cycle) = previous {
             let minecraft = Minecraft::get(env)?;
+
             if minecraft.is_in_game(env)? {
                 let held = minecraft.is_button_held(env, MouseButton::Right)?;
                 if !cycle.down && held {
@@ -346,6 +348,7 @@ impl Feature for AutoBlockFeature {
                 Some(false)
             } else if pending_block {
                 self.state.pending_block = false;
+
                 let hold = Self::tap_hold(period);
 
                 self.state.cycle = Some(Cycle {

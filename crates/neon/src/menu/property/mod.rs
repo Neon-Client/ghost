@@ -103,9 +103,11 @@ impl PropertyItem {
         match (&mut self.kind, setting.widget()) {
             (PropertyKind::Number(state), Widget::Number(number)) => state.reset(number),
             (PropertyKind::Range(state), Widget::Range(range)) => state.reset(range),
+
             (PropertyKind::Color { editor }, Widget::Color(picker)) => {
                 editor.appeared(picker.get());
             }
+
             (PropertyKind::Text(state), Widget::Text(text)) => state.sync(text),
             _ => {}
         }
@@ -144,17 +146,21 @@ impl PropertyItem {
             (PropertyKind::Toggle(state), Widget::Toggle(toggle)) => {
                 (toggle::render(canvas, ctx, toggle, row, state), 4.25)
             }
+
             (PropertyKind::Number(state), Widget::Number(number)) => {
                 (number::render(canvas, ctx, number, row, state), 2.75)
             }
+
             (PropertyKind::Range(state), Widget::Range(range)) => {
                 (range::render(canvas, ctx, range, row, state), 2.75)
             }
+
             (PropertyKind::Choice { dropdown }, Widget::Choice(select))
             | (PropertyKind::Multi { dropdown }, Widget::Multi(select)) => (
                 dropdown.render(canvas, ctx, id, row, setting.name(), &select),
                 1.5,
             ),
+
             (PropertyKind::Items { dropdown, list }, Widget::Items(selector)) => {
                 list.refresh(selector, dropdown.query());
 
@@ -165,6 +171,7 @@ impl PropertyItem {
                     1.5,
                 )
             }
+
             (PropertyKind::Color { editor }, Widget::Color(picker)) => {
                 let label_max_w = (row.width - 22.0 - row.label_reserve).max(0.0);
                 let label =
@@ -183,9 +190,11 @@ impl PropertyItem {
 
                 (label_w, 4.25)
             }
+
             (PropertyKind::Text(state), Widget::Text(text)) => {
                 (text::render(canvas, ctx, text, row, state), 1.5)
             }
+
             _ => return,
         };
 
@@ -217,20 +226,25 @@ impl PropertyItem {
 
                 true
             }
+
             (PropertyKind::Number(state), Widget::Number(number)) => {
                 number::on_mouse(event, number, state)
             }
+
             (PropertyKind::Range(state), Widget::Range(range)) => {
                 range::on_mouse(event, range, state)
             }
+
             (PropertyKind::Choice { dropdown }, Widget::Choice(_))
             | (PropertyKind::Multi { dropdown }, Widget::Multi(_))
             | (PropertyKind::Items { dropdown, .. }, Widget::Items(_)) => {
                 dropdown.on_mouse(event, ctx, id)
             }
+
             (PropertyKind::Color { editor }, Widget::Color(picker)) => {
                 editor.on_button_mouse(event, ctx, id, picker.get())
             }
+
             _ => false,
         }
     }
@@ -242,12 +256,14 @@ impl PropertyItem {
                     state.dragging = false;
                 }
             }
+
             PropertyKind::Range(state) => {
                 if event.released(Button::Left) {
                     state.dragging_left = false;
                     state.dragging_right = false;
                 }
             }
+
             PropertyKind::Text(state) => {
                 if event.state == MouseState::Click
                     && let Some(button) = event.button
@@ -255,6 +271,7 @@ impl PropertyItem {
                     state.text_box.clicked(button);
                 }
             }
+
             _ => {}
         }
     }
@@ -264,12 +281,15 @@ impl PropertyItem {
             (PropertyKind::Number(state), Widget::Number(number)) => {
                 number::on_key(event, number, &mut state.text_box)
             }
+
             (PropertyKind::Range(state), Widget::Range(range)) => {
                 range::on_key(event, range, state)
             }
+
             (PropertyKind::Text(state), Widget::Text(_)) => {
                 text::on_key(event, &mut state.text_box)
             }
+
             _ => {}
         }
     }
@@ -285,12 +305,15 @@ impl PropertyItem {
             | (PropertyKind::Multi { dropdown }, Widget::Multi(select)) => {
                 dropdown.on_popup_mouse(event, ctx, &select)
             }
+
             (PropertyKind::Items { dropdown, list }, Widget::Items(selector)) => {
                 dropdown.on_popup_mouse(event, ctx, &list.choices(selector))
             }
+
             (PropertyKind::Color { editor }, Widget::Color(picker)) => {
                 editor.on_popup_mouse(event, ctx, picker.get(), &mut |color| picker.set(color))
             }
+
             _ => false,
         }
     }
@@ -300,6 +323,7 @@ impl PropertyItem {
             (PropertyKind::Color { editor }, Widget::Color(picker)) => {
                 editor.on_popup_key(event, &mut |color| picker.set(color))
             }
+
             (PropertyKind::Items { dropdown, .. }, Widget::Items(_)) => dropdown.on_key(event),
             _ => false,
         }
@@ -312,6 +336,7 @@ impl PropertyItem {
             | PropertyKind::Items { dropdown, .. } => {
                 dropdown.close();
             }
+
             PropertyKind::Color { editor } => editor.close(),
             _ => {}
         }

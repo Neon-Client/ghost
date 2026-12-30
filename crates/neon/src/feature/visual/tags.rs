@@ -615,6 +615,7 @@ fn draw_equipment(
     let icon = style.icon_size;
     let slot = icon + SLOT_PAD * 2.0;
     let has_bar = equipment.items.iter().any(|item| item.durability.is_some());
+
     let slot_h = slot + if has_bar { BAR_GAP + BAR_HEIGHT } else { 0.0 };
 
     let columns: Vec<ItemInfo> = equipment
@@ -798,6 +799,7 @@ fn enchantment_abbreviation(id: &str) -> String {
         "lunge" => "Lg",
         "binding_curse" => "CuB",
         "vanishing_curse" => "CuV",
+
         other => {
             let mut chars = other.chars().filter(char::is_ascii_alphabetic);
 

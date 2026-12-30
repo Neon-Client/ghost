@@ -77,6 +77,7 @@ pub fn compile(name: &str, wgsl: &str) -> Result<CompiledShader, ShaderError> {
                     naga::ShaderStage::Vertex | naga::ShaderStage::Fragment => {
                         write_glsl(name, wgsl, &module, entry_point)?
                     }
+
                     _ => String::new(),
                 },
                 reflection: reflect::reflect(name, &module, &info, &layouter, index)?,

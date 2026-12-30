@@ -99,6 +99,7 @@ impl GaussianKernel {
             } else {
                 0.0
             };
+
             let weight = near_weight + far_weight;
 
             *tap = [near as f32 + far_weight / weight, weight];

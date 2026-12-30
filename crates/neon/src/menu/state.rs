@@ -51,6 +51,7 @@ pub fn finish_capture(key: Option<Key>) {
                 *KEY.lock() = key;
             }
         }
+
         CaptureTarget::Bind(name) => {
             if let Some(entry) = feature::entries()
                 .iter()

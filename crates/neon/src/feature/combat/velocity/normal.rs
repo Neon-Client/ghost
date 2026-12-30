@@ -105,6 +105,7 @@ impl NormalMode {
 
                 true
             }
+
             InboundPacketKind::Explosion => {
                 if Minecraft::get(env)?.player(env)?.is_none() {
                     return Ok(());
@@ -124,6 +125,7 @@ impl NormalMode {
 
                 false
             }
+
             _ => return Ok(()),
         };
 

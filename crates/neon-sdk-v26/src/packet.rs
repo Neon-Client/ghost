@@ -220,6 +220,7 @@ pub(crate) fn position(
             let x = call_method(env, packet, &MOJANG.network.move_delta_x, &[])?.s()?;
             let y = call_method(env, packet, &MOJANG.network.move_delta_y, &[])?.s()?;
             let z = call_method(env, packet, &MOJANG.network.move_delta_z, &[])?.s()?;
+
             let end = call_method(
                 env,
                 &codec,

@@ -215,6 +215,7 @@ impl Feature for BackTrackFeature {
             Some(world) => {
                 world.level.is_same(env, &level)? && world.player.is_same(env, &player)?
             }
+
             None => false,
         };
 
@@ -311,10 +312,13 @@ impl Feature for BackTrackFeature {
                 self.state.world_ticks = 0;
                 true
             }
+
             InboundPacketKind::Setback => true,
+
             InboundPacketKind::Velocity { entity } => {
                 self.release_on_velocity.get() && Some(entity) == player_id
             }
+
             _ => false,
         };
 
@@ -420,6 +424,7 @@ fn track(
 ) -> Result<(), SdkError> {
     let entity = match kind {
         InboundPacketKind::Movement { entity, .. } => *entity,
+
         InboundPacketKind::Removal { entities } => {
             for entity in entities {
                 state.tracked.remove(entity);
@@ -427,6 +432,7 @@ fn track(
 
             return Ok(());
         }
+
         _ => return Ok(()),
     };
 
@@ -440,6 +446,7 @@ fn track(
 
     let tracked = match state.tracked.entry(entity) {
         Entry::Occupied(tracked) => tracked.into_mut(),
+
         Entry::Vacant(vacant) => {
             let Some(found) = world.level.entity(env, entity)? else {
                 return Ok(());

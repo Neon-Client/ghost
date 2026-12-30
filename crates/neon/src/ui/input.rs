@@ -69,6 +69,7 @@ impl Input {
                 Event::PointerMoved(position) => {
                     input.mouse = [position.x / scale, position.y / scale];
                 }
+
                 Event::PointerButton {
                     pos,
                     button,
@@ -95,6 +96,7 @@ impl Input {
                         scroll: 0.0,
                     });
                 }
+
                 Event::Scroll(delta) => input.mouse_events.push(MouseEvent {
                     x: input.mouse[0],
                     y: input.mouse[1],

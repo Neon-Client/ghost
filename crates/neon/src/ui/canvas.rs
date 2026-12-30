@@ -787,6 +787,7 @@ impl<'a> Canvas<'a> {
             Paint::Hue => {
                 primitive.gradient = Gradient::Hue as u32;
             }
+
             Paint::Horizontal | Paint::Vertical => {
                 if let Some(gradient) = gradient {
                     primitive.fill_end = gradient.packed();
@@ -795,6 +796,7 @@ impl<'a> Canvas<'a> {
                     primitive.extra[1] = if paint == Paint::Vertical { 1.0 } else { 0.0 };
                 }
             }
+
             Paint::Screen => {
                 if let Some(gradient) = gradient {
                     primitive.fill_end = gradient.packed();
@@ -910,8 +912,10 @@ fn parse_runs(text: &str, plain: bool) -> Vec<Run> {
                 next.color = None;
                 next.bold = false;
             }
+
             'l' => next.bold = true,
             'o' | 'n' | 'm' | 'k' => {}
+
             '#' if index + 8 <= characters.len() => {
                 let hex: String = characters[index + 1..index + 8].iter().collect();
 
@@ -921,6 +925,7 @@ fn parse_runs(text: &str, plain: bool) -> Vec<Run> {
                         next.bold = false;
                         consumed = 8;
                     }
+
                     None => {
                         current.text.push(character);
                         index += 1;
@@ -928,11 +933,13 @@ fn parse_runs(text: &str, plain: bool) -> Vec<Run> {
                     }
                 }
             }
+
             other => match minecraft_color(other) {
                 Some(color) => {
                     next.color = Some(color);
                     next.bold = false;
                 }
+
                 None => {
                     current.text.push(character);
                     index += 1;

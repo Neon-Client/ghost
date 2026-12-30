@@ -103,6 +103,7 @@ pub fn load() {
 
             log::debug!("Loaded {} saved account(s)", manager.accounts.len());
         }
+
         Err(error) => {
             log::error!("Cannot load accounts: {error} ({error:?})");
             notifications::error("Accounts", "Could not read the saved accounts");
@@ -235,6 +236,7 @@ fn renew(id: u64, refresh_token: &str) {
                 manager.queue(id, applied);
             }
         }
+
         Err(error) => {
             log::warn!("Cannot renew the sign-in: {error} ({error:?})");
 
@@ -427,6 +429,7 @@ fn begin(
                 drop(auth);
                 notifications::success("Accounts", format!("Added {name}"));
             }
+
             Err(error) => {
                 log::warn!("Account sign-in failed: {error}");
 
@@ -496,6 +499,7 @@ pub fn install(env: &mut Env) -> Result<(), neon_sdk::SdkError> {
             Ok(()) => {
                 notifications::success("Accounts", format!("Now using {}", applied.name));
             }
+
             Err(error) => {
                 log::error!("Cannot apply account: {error} ({error:?})");
                 notifications::error("Accounts", "Could not switch in game");

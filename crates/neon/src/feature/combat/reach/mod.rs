@@ -90,6 +90,7 @@ impl Feature for ReachFeature {
 
                 Ok(())
             }
+
             ReachMode::UncertaintyAbuse => self.uncertainty.on_tick(env),
         }
     }
@@ -107,6 +108,7 @@ impl Feature for ReachFeature {
 
                 Ok(())
             }
+
             ReachMode::UncertaintyAbuse => self.uncertainty.on_entity_reach(env, event),
         }
     }

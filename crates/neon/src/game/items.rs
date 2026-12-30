@@ -79,6 +79,7 @@ pub fn render_icons(env: &mut Env) -> Result<(), SdkError> {
     let current = catalog();
     let ids: Vec<String> = current.iter().map(|item| item.info.id.clone()).collect();
     let icons = Minecraft::get(env)?.item_icons(env, &ids)?;
+
     let items: Arc<[CatalogItem]> = current
         .iter()
         .zip(icons)

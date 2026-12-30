@@ -287,9 +287,11 @@ impl FeatureItem {
 
             match self.hover_start {
                 None => self.hover_start = Some(now),
+
                 Some(start) if now.saturating_sub(start) > 500 => {
                     self.tooltip.set(true);
                 }
+
                 _ => {}
             }
         } else {
@@ -743,6 +745,7 @@ impl FeatureItem {
                     entry.set_enabled(!entry.is_enabled());
                     config::save();
                 }
+
                 Some(Button::Right)
                     if entry
                         .lock()
@@ -753,9 +756,11 @@ impl FeatureItem {
                     self.expanded = !self.is_open();
                     self.auto_expanded = false;
                 }
+
                 Some(Button::Middle) => {
                     start_capture(CaptureTarget::Bind(entry.metadata().name));
                 }
+
                 _ => {}
             }
 

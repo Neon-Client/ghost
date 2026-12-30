@@ -115,6 +115,7 @@ impl Feature for LegacyRaytraceFeature {
             Some(world) => {
                 world.level.is_same(env, &level)? && world.player.is_same(env, &player)?
             }
+
             None => false,
         };
 
@@ -196,6 +197,7 @@ impl Feature for LegacyRaytraceFeature {
 
                 Ok(())
             }
+
             InboundPacketKind::Removal { entities } => {
                 for entity_id in entities {
                     self.state.positions.remove(entity_id);
@@ -204,6 +206,7 @@ impl Feature for LegacyRaytraceFeature {
 
                 Ok(())
             }
+
             InboundPacketKind::Movement {
                 entity: entity_id, ..
             } => {
@@ -286,6 +289,7 @@ impl Feature for LegacyRaytraceFeature {
 
                 Ok(())
             }
+
             _ => Ok(()),
         }
     }

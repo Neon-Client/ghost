@@ -242,6 +242,7 @@ unsafe fn start(code: *mut c_void, size: usize, handle: *mut c_void) -> Result<(
 
     let report = match super::super::take_report() {
         Ok(report) => report,
+
         Err(error) => {
             unsafe { libc::free(context.cast()) };
             return Err(error.into());

@@ -75,6 +75,7 @@ impl UiInput {
                     motion.y * pixel_density,
                 )));
             }
+
             SDL_EVENT_MOUSE_BUTTON_DOWN | SDL_EVENT_MOUSE_BUTTON_UP => {
                 let button = unsafe { event.button };
 
@@ -86,6 +87,7 @@ impl UiInput {
                     });
                 }
             }
+
             SDL_EVENT_MOUSE_WHEEL => {
                 let wheel = unsafe { event.wheel };
                 let direction = if wheel.direction == SDL_MOUSEWHEEL_FLIPPED {
@@ -96,6 +98,7 @@ impl UiInput {
 
                 events.push(Event::Scroll(vec2(-wheel.x, wheel.y) * direction));
             }
+
             SDL_EVENT_KEY_DOWN | SDL_EVENT_KEY_UP => {
                 let key = unsafe { event.key };
 
@@ -110,6 +113,7 @@ impl UiInput {
                     });
                 }
             }
+
             SDL_EVENT_TEXT_INPUT => {
                 let text = unsafe { event.text }.text;
 
@@ -123,6 +127,7 @@ impl UiInput {
                     events.push(Event::Text(text.into_owned()));
                 }
             }
+
             SDL_EVENT_WINDOW_MOUSE_LEAVE => events.push(Event::PointerGone),
             SDL_EVENT_WINDOW_FOCUS_GAINED => events.push(Event::WindowFocused(true)),
             SDL_EVENT_WINDOW_FOCUS_LOST => events.push(Event::WindowFocused(false)),

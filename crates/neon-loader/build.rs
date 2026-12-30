@@ -6,6 +6,7 @@ use std::{
 
 fn main() {
     println!("cargo::rerun-if-env-changed=NEON_SKIP_CDYLIB_BUILD");
+
     if env::var_os("NEON_SKIP_CDYLIB_BUILD").is_some() {
         return;
     }
@@ -50,9 +51,11 @@ fn main() {
 
     match profile.as_str() {
         "debug" => {}
+
         "release" => {
             cmd.arg("--release");
         }
+
         other => {
             cmd.arg("--profile").arg(other);
         }
@@ -130,6 +133,7 @@ fn find_profile_dir(out_dir: &Path) -> Option<PathBuf> {
 fn watch_workspace(workspace_root: &Path) {
     for root_file in ["Cargo.toml", "Cargo.lock"] {
         let path = workspace_root.join(root_file);
+
         if path.exists() {
             println!("cargo::rerun-if-changed={}", path.display());
         }
@@ -146,6 +150,7 @@ fn watch_workspace(workspace_root: &Path) {
         if name == "neon-loader" || name == "neon-loader-gui" {
             continue;
         }
+
         watch_tree(&entry.path());
     }
 }
@@ -174,6 +179,7 @@ fn watch_tree(path: &Path) {
         if name == "target" || name == ".git" {
             continue;
         }
+
         watch_tree(&entry.path());
     }
 }

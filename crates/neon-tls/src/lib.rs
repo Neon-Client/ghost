@@ -46,6 +46,7 @@ mod windows_tls {
                 Ordering::Acquire,
             ) {
                 Ok(_) => index,
+
                 Err(winner) => {
                     unsafe { FlsFree(index) };
                     winner

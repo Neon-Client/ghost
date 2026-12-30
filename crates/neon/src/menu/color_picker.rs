@@ -475,9 +475,11 @@ impl ColorEditor {
             KeyEvent::Key { key, modifiers } => {
                 self.text_field.key_pressed(*key, *modifiers);
             }
+
             KeyEvent::Char(ch) => {
                 self.text_field.char_typed(*ch);
             }
+
             KeyEvent::Paste(_) => {}
         }
 
@@ -806,10 +808,12 @@ impl ColorEditor {
                 self.brightness = (1.0 - (y - layout.sb.y) / layout.sb.h).clamp(0.0, 1.0);
                 self.apply_hsba(current, on_change);
             }
+
             DragMode::Hue => {
                 self.hue = ((x - layout.hue.x) / layout.hue.w).clamp(0.0, 1.0);
                 self.apply_hsba(current, on_change);
             }
+
             DragMode::None => {}
         }
     }

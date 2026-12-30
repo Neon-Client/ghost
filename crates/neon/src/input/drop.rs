@@ -608,6 +608,7 @@ mod win32 {
             }
 
             let mut buffer = vec![0u16; len as usize + 1];
+
             let written = unsafe { query(hdrop, index, buffer.as_mut_ptr(), buffer.len() as u32) };
 
             if written > 0 {
@@ -838,6 +839,7 @@ mod x11 {
         let Some(api) = X11Api::load() else {
             return;
         };
+
         let atoms = Atoms {
             xdnd_aware: api.atom(display, c"XdndAware"),
             xdnd_enter: api.atom(display, c"XdndEnter"),
@@ -920,6 +922,7 @@ mod x11 {
         }
 
         let mut guard = STATE.lock();
+
         let Some(state) = guard.as_mut() else {
             return Ok(());
         };
@@ -932,6 +935,7 @@ mod x11 {
                     handle_client_message(state, message);
                 }
             }
+
             SELECTION_NOTIFY => {
                 let selection = unsafe { raw.selection };
 
@@ -941,6 +945,7 @@ mod x11 {
                     handle_selection_notify(state, selection);
                 }
             }
+
             _ => {}
         }
 

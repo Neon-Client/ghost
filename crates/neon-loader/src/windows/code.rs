@@ -319,6 +319,7 @@ fn tls_destination(instruction: &Instruction) -> Result<Option<usize>, ImageErro
     }
 
     let destination = instruction.op0_register();
+
     if instruction.mnemonic() != Mnemonic::Mov
         || instruction.op0_kind() != OpKind::Register
         || instruction.op1_kind() != OpKind::Memory

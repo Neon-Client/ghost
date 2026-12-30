@@ -90,6 +90,7 @@ impl UncertaintyAbuseMode {
                     };
                 }
             }
+
             UncertaintyMode::Sweep => {
                 if legacy && positionless_streak >= 2 {
                     margin += LEGACY_UNCERTAIN_OFFSET;
@@ -133,6 +134,7 @@ impl UncertaintyAbuseMode {
                     missing.push(id);
                 }
             }
+
             for id in missing {
                 self.state.targets.remove(&id);
             }
@@ -249,6 +251,7 @@ impl UncertaintyAbuseMode {
                             .is_some_and(|dist| dist <= ac_max_reach)
                     })
                 }
+
                 _ => {
                     let ac_base = prev_box.map_or(raw_box, |prev| raw_box.union(prev));
                     let ac_box = expand_aabb(ac_base, total_margin);
@@ -263,6 +266,7 @@ impl UncertaintyAbuseMode {
 
             if admitted {
                 let needed = (live_distance + 0.001).min(max_reach);
+
                 if needed > required_reach {
                     required_reach = needed;
                     best_extended = Some(ExtendedHit {
@@ -290,11 +294,13 @@ impl UncertaintyAbuseMode {
                 self.state.last_extended = None;
                 self.state.targets.clear();
             }
+
             InboundPacketKind::Removal { entities } => {
                 for id in entities {
                     self.state.targets.remove(id);
                 }
             }
+
             InboundPacketKind::Movement {
                 entity: entity_id, ..
             } => {
@@ -334,6 +340,7 @@ impl UncertaintyAbuseMode {
                     },
                 );
             }
+
             _ => {}
         }
 
@@ -349,9 +356,11 @@ impl UncertaintyAbuseMode {
             OutboundPacketKind::PlayerMove { position: None } => {
                 self.state.positionless_streak = self.state.positionless_streak.saturating_add(1);
             }
+
             OutboundPacketKind::PlayerMove { position: Some(_) } => {
                 self.state.positionless_streak = 0;
             }
+
             _ => {}
         }
 

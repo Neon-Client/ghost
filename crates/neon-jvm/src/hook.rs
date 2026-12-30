@@ -163,6 +163,7 @@ impl<'local> Invocation<'local> {
                     Some(value) if slot.accepts(env, argument)? => {
                         stack_converted[index] = value.as_jni();
                     }
+
                     _ => return Err(JvmError::ArgumentType { index }),
                 }
             }
@@ -176,6 +177,7 @@ impl<'local> Invocation<'local> {
                     Some(value) if slot.accepts(env, argument)? => {
                         heap_converted.push(value.as_jni());
                     }
+
                     _ => return Err(JvmError::ArgumentType { index }),
                 }
             }
@@ -197,9 +199,11 @@ impl<'local> Invocation<'local> {
                         hook.return_type,
                         converted,
                     ),
+
                 (HookedMethod::Static(method), _) => {
                     env.call_static_method_unchecked(class, method, hook.return_type, converted)
                 }
+
                 (HookedMethod::Instance(_), None) => {
                     BYPASS.set(None);
 
@@ -216,6 +220,7 @@ impl<'local> Invocation<'local> {
 
         let value = match called {
             Ok(value) => value,
+
             Err(error) => {
                 self.thrown = env.exception_occurred();
                 env.exception_clear();
@@ -251,6 +256,7 @@ impl<'local> Invocation<'local> {
         match outcome? {
             Outcome::Proceed => Ok(None),
             Outcome::Cancel => Ok(Some(self.hook.returns.default_value())),
+
             Outcome::Return(value) => {
                 if !self.hook.returns.accepts(env, &value)? {
                     return Err(JvmError::ReturnType {
@@ -514,6 +520,7 @@ pub fn commit_batch() -> Result<(), JvmError> {
 fn take_outcome(class: &str) -> Option<Result<(), JvmError>> {
     let slashed = class.replace('.', "/");
     let mut outcomes = PATCH_OUTCOMES.lock();
+
     let index = outcomes.iter().position(|(name, _)| *name == slashed)?;
 
     Some(outcomes.swap_remove(index).1)
@@ -624,6 +631,7 @@ fn prepare(
 
     let method = match static_method {
         Ok(id) => HookedMethod::Static(id),
+
         Err(_) => {
             let found = env.get_method_id(
                 class,
@@ -633,6 +641,7 @@ fn prepare(
 
             match found {
                 Ok(id) => HookedMethod::Instance(id),
+
                 Err(_) => {
                     env.exception_clear();
                     return Err(not_found);
@@ -711,6 +720,7 @@ fn ensure_dispatcher(env: &mut Env, target_class: &JClass) -> Result<(), JvmErro
                             }
                         }
                     }
+
                     Err(_) => env.exception_clear(),
                 }
             }
@@ -837,6 +847,7 @@ extern "system" fn dispatch<'local>(
 
         let value = match invocation.finish(env, outcome) {
             Ok(value) => value,
+
             Err(error) => {
                 if let Some(thrown) = invocation.thrown.take() {
                     let _ = env.throw(thrown);
@@ -856,6 +867,7 @@ extern "system" fn dispatch<'local>(
         match value {
             None => return Ok(false),
             Some(Value::Object(object)) => references.set_element(env, 0, &object)?,
+
             Some(value) => {
                 if let Some(bits) = value.bits() {
                     primitives.set_region(env, 0, &[bits])?;

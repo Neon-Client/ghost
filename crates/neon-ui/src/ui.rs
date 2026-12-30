@@ -366,6 +366,7 @@ impl<'a> Ui<'a> {
             Direction::Down => {
                 self.cursor.y += amount + self.spacing.item_spacing.y;
             }
+
             Direction::Right => self.cursor.x += amount + self.spacing.item_spacing.x,
             Direction::RightToLeft => self.cursor.x -= amount + self.spacing.item_spacing.x,
         }
@@ -812,6 +813,7 @@ impl<'a> Ui<'a> {
             clip,
             soft_mask,
         } = layout;
+
         let cursor = match direction {
             Direction::RightToLeft => pos2(region.right(), region.top()),
             _ => region.min,
@@ -867,10 +869,12 @@ impl<'a> Ui<'a> {
             Direction::Down => {
                 self.cursor.y = rect.bottom() + self.spacing.item_spacing.y;
             }
+
             Direction::Right => {
                 self.cursor.x = rect.right() + self.spacing.item_spacing.x;
                 self.row_height = self.row_height.max(rect.height());
             }
+
             Direction::RightToLeft => {
                 self.cursor.x = rect.left() - self.spacing.item_spacing.x;
                 self.row_height = self.row_height.max(rect.height());
@@ -888,6 +892,7 @@ impl<'a> Ui<'a> {
 
                 rect
             }
+
             Direction::Right => {
                 if self.wrap
                     && self.cursor.x + size.x > self.region.right() + 0.01
@@ -906,6 +911,7 @@ impl<'a> Ui<'a> {
 
                 rect
             }
+
             Direction::RightToLeft => {
                 let top = self.cursor.y + ((minimum - size.y) * 0.5).max(0.0);
                 let rect = Rect::from_min_size(pos2(self.cursor.x - size.x, top), size);

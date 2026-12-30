@@ -28,11 +28,13 @@ pub fn get(uuid: &str, name: &str, online: bool) -> Option<Image> {
     }
 
     let mut guard = HEADS.lock();
+
     let cache = guard.get_or_insert_with(HashMap::new);
 
     match cache.get(&key) {
         Some(Entry::Ready(image)) => return Some(image.clone()),
         Some(Entry::Loading | Entry::Missing) => return None,
+
         None => {
             cache.insert(key.clone(), Entry::Loading);
         }
@@ -60,6 +62,7 @@ pub fn prefetch_url(uuid: &str, skin_url: String) {
 
     {
         let mut guard = HEADS.lock();
+
         let cache = guard.get_or_insert_with(HashMap::new);
 
         cache.insert(key.clone(), Entry::Loading);
@@ -83,6 +86,7 @@ pub fn evict(uuid: &str) {
 
 fn store(key: String, image: Option<Image>) {
     let mut guard = HEADS.lock();
+
     let cache = guard.get_or_insert_with(HashMap::new);
 
     cache.insert(key, image.map_or(Entry::Missing, Entry::Ready));
@@ -102,6 +106,7 @@ fn fetch_head(uuid: &str, name: &str, online: bool) -> Option<Image> {
     } else {
         lookup_uuid(&agent, name)?
     };
+
     let skin_url = lookup_skin_url(&agent, &profile_uuid)?;
 
     download_head(&agent, &skin_url)
@@ -178,11 +183,13 @@ fn decode_head_png(bytes: &[u8]) -> Option<Image> {
     );
 
     let mut reader = decoder.read_info().ok()?;
+
     let has_alpha = matches!(
         reader.info().color_type,
         png::ColorType::Rgba | png::ColorType::GrayscaleAlpha
     ) || reader.info().trns.is_some();
     let mut buffer = vec![0u8; reader.output_buffer_size()];
+
     let info = reader.next_frame(&mut buffer).ok()?;
     let frame = &buffer[..info.buffer_size()];
 

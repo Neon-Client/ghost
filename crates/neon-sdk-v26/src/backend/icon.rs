@@ -54,6 +54,7 @@ impl Pose {
     fn apply(&self, point: [f32; 3]) -> [f32; 3] {
         let m = &self.local;
         let [x, y, z] = point;
+
         let local = [
             m[0] * x + m[4] * y + m[8] * z + m[12] - 0.5,
             m[1] * x + m[5] * y + m[9] * z + m[13] - 0.5,
@@ -93,6 +94,7 @@ impl ModernBackend {
                 .classes
                 .static_field(env, &MOJANG.render.gui_display_context)?
                 .l()?;
+
             let sources = IconSources {
                 resolver,
                 context,
@@ -426,8 +428,10 @@ fn rotate_z([x, y, z]: [f32; 3], angle: f32) -> [f32; 3] {
 
 fn normal(vertices: &[Vertex; 4]) -> [f32; 3] {
     let [a, b, c, d] = vertices.each_ref().map(|vertex| vertex.position);
+
     let first = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     let second = [d[0] - b[0], d[1] - b[1], d[2] - b[2]];
+
     let cross = [
         first[1] * second[2] - first[2] * second[1],
         first[2] * second[0] - first[0] * second[2],
@@ -557,6 +561,7 @@ fn draw_triangle(
                 .clamp(0, texture.width as isize - 1) as usize;
             let texel_y = ((v * texture.height as f32).floor() as isize)
                 .clamp(0, texture.height as isize - 1) as usize;
+
             let Some(&texel) = texture.pixels.get(texel_y * texture.stride + texel_x) else {
                 continue;
             };

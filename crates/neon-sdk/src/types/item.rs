@@ -1,4 +1,4 @@
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
 pub enum Enchantment {
     Protection,
     Sharpness,
@@ -10,7 +10,7 @@ pub enum Enchantment {
     Punch,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
 pub enum ItemKind {
     Sword,
     Bow,
@@ -26,13 +26,13 @@ pub enum ItemKind {
     Other,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
 pub enum Hand {
     Main,
     Off,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
 pub enum EquipmentSlot {
     MainHand,
     OffHand,
@@ -42,32 +42,32 @@ pub enum EquipmentSlot {
     Feet,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, Hash, PartialEq, Eq)]
 pub struct ItemEnchantment {
     pub id: String,
     pub level: i32,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, Hash, PartialEq, Eq)]
 pub struct PotionEffect {
     pub id: String,
     pub amplifier: i32,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
 pub enum CrossbowProjectile {
     Arrow,
     Firework,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, Hash, PartialEq, Eq)]
 pub struct ItemInfo {
     pub id: String,
     pub name: String,
     pub places_block: bool,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, Hash, PartialEq, Eq)]
 pub struct ItemIcon {
     pub width: u32,
     pub height: u32,
@@ -75,7 +75,7 @@ pub struct ItemIcon {
     pub sequence: Vec<IconFrame>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
 pub struct IconFrame {
     pub frame: usize,
     pub ticks: u32,
@@ -95,6 +95,7 @@ impl ItemIcon {
 
         let columns = (sheet_width / width) as usize;
         let rows = sheet.len() / sheet_width as usize / height as usize;
+
         let total = columns * rows;
 
         let sequence = if sequence.is_empty() {

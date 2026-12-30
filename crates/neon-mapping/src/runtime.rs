@@ -103,7 +103,9 @@ unsafe extern "system" fn destroy(value: *const c_void) {
     if config.is_null() {
         return;
     }
+
     let api = unsafe { BootstrapApi::from_config(&*config) };
+
     {
         unsafe { (api.fls_set_value)(SLOT.load(Ordering::Acquire), value) };
         unsafe { entry_point(&*config, 3) };
@@ -125,6 +127,7 @@ pub unsafe fn initialize(config: *mut TlsConfig) -> u32 {
     }
 
     let bootstrap = unsafe { &*config };
+
     if [
         bootstrap.fls_alloc,
         bootstrap.fls_free,
@@ -140,6 +143,7 @@ pub unsafe fn initialize(config: *mut TlsConfig) -> u32 {
     {
         return 0;
     }
+
     let api = unsafe { BootstrapApi::from_config(bootstrap) };
 
     let slot = unsafe { (api.fls_alloc)(Some(destroy)) };
@@ -172,6 +176,7 @@ unsafe fn allocate(notify: bool) -> *mut c_void {
     let config = unsafe { &*config };
     let api = unsafe { BootstrapApi::from_config(config) };
     let slot = SLOT.load(Ordering::Acquire);
+
     let existing = unsafe { (api.fls_get_value)(slot) };
 
     if !existing.is_null() {
@@ -195,6 +200,7 @@ unsafe fn allocate(notify: bool) -> *mut c_void {
 
     unsafe {
         allocation.cast::<*mut u8>().write(template);
+
         for offset in 0..config.template_size as usize {
             template.add(offset).write_volatile(
                 (config.template_address as *const u8)
@@ -220,9 +226,11 @@ unsafe fn allocate(notify: bool) -> *mut c_void {
 
 pub fn tls_array() -> *mut c_void {
     let config = CONFIG.load(Ordering::Acquire);
+
     if config.is_null() {
         std::process::abort();
     }
+
     let api = unsafe { BootstrapApi::from_config(&*config) };
     let error = unsafe { (api.get_last_error)() };
     let allocation = unsafe { allocate(true) };
@@ -297,6 +305,7 @@ pub extern "system" fn detach() -> i32 {
     }
 
     let api = unsafe { BootstrapApi::from_config(&*config) };
+
     if unsafe { (api.fls_free)(SLOT.load(Ordering::Acquire)) } == 0 {
         return 0;
     }

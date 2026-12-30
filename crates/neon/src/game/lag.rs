@@ -105,6 +105,7 @@ pub fn hold_inbound(delayer: Delayer, event: &mut ReceivePacket) {
             inbound.push_back(Delayed::inbound(packet, event.kind.clone(), delayer.bit()));
             INBOUND_NON_EMPTY.store(true, Ordering::Release);
         }
+
         None => {
             if let Some(last) = inbound.back_mut() {
                 last.delayers |= delayer.bit();
@@ -126,6 +127,7 @@ pub fn hold_outbound(delayer: Delayer, event: &mut SendPacket) {
                 .packets
                 .push_back(Delayed::outbound(packet, position, delayer.bit()));
         }
+
         None => {
             if let Some(last) = outbound.packets.back_mut() {
                 last.delayers |= delayer.bit();

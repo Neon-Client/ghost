@@ -406,11 +406,13 @@ impl AccountSwitcher {
         canvas.faded(progress, |canvas| match (page, removing, viewed) {
             (Page::Remove(_), Some(target), _) => self.draw_remove(canvas, look, target, area),
             (Page::Add, ..) => self.draw_add(canvas, look, area),
+
             (Page::Active(_), _, Some(account)) => {
                 let is_active = snapshot.active == Some(account.id);
 
                 self.draw_account(canvas, look, account, is_active, area);
             }
+
             _ => draw_nothing_selected(canvas, area),
         });
     }
@@ -659,6 +661,7 @@ impl AccountSwitcher {
             (Form::Failed, AuthPhase::Error(message)) => {
                 self.draw_error(canvas, look, &message, body);
             }
+
             (
                 Form::Code,
                 AuthPhase::AwaitingCode {

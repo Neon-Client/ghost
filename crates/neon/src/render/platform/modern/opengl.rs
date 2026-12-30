@@ -41,6 +41,7 @@ pub(super) fn texture(env: &mut Env, view: &JObject) -> Result<Surface, RenderEr
         let mappings = mappings()?;
         let extent = view_extent(env, view)?;
         let texture = call_method(env, view, &mappings.gl_view_texture, &[])?.l()?;
+
         let id = call_method(env, &texture, &mappings.gl_texture_id, &[])?.i()?;
 
         Ok(Surface {

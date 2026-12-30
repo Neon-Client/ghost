@@ -199,6 +199,7 @@ pub fn modules(pid: u32) -> Result<Vec<Module>, InjectError> {
         }
 
         let source = io::Error::last_os_error();
+
         if source.raw_os_error() != Some(ERROR_BAD_LENGTH as i32) {
             return Err(InjectError::Snapshot { pid, source });
         }
@@ -559,6 +560,7 @@ pub fn inject(pid: u32, library: &Path) -> Result<u64, InjectError> {
             maximum: neon_mapping::IMPORT_HANDLE_CAPACITY,
         });
     }
+
     image.exception_count()?;
 
     let load = resolve_system_api(pid, c"LoadLibraryA")? as u64;

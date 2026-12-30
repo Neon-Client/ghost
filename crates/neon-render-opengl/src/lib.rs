@@ -150,11 +150,13 @@ unsafe impl Backend for OpenGlBackend {
                 std::num::NonZeroU32::new(framebuffer).map(glow::NativeFramebuffer),
                 None,
             ),
+
             ExternalRenderTarget::OpenGlTexture { texture } => {
                 let owned = Rc::new(OpenGlFramebuffer::new(&device.0, texture)?);
 
                 (Some(owned.raw), Some(owned))
             }
+
             ExternalRenderTarget::Vulkan { .. } => return Err(OpenGlError::ForeignHandle),
         };
 
@@ -310,12 +312,15 @@ unsafe impl Backend for OpenGlBackend {
                 offset,
                 size,
             } => encoder.bind_uniform(binding.binding, buffer.raw, offset, size),
+
             BindingResource::TextureView(OpenGlTextureView::Texture(texture)) => {
                 encoder.bind_texture(binding.binding, texture.raw)
             }
+
             BindingResource::TextureView(OpenGlTextureView::Framebuffer { .. }) => {
                 unsupported("sampling a framebuffer")
             }
+
             BindingResource::Sampler(sampler) => encoder.bind_sampler(binding.binding, sampler.raw),
         }
     }

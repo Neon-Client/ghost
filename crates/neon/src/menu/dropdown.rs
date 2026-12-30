@@ -164,9 +164,11 @@ impl Dropdown {
             KeyEvent::Key { key, modifiers } => {
                 search.text_box.key_pressed(*key, *modifiers);
             }
+
             KeyEvent::Char(character) => {
                 search.text_box.char_typed(*character);
             }
+
             KeyEvent::Paste(text) => {
                 search.text_box.paste(text);
             }
@@ -853,6 +855,7 @@ impl Dropdown {
             FontFace::Medium,
             7.0,
         );
+
         let rendered_x = text_x - (caret_offset - available + 1.0).max(0.0);
         let now = animation::millis();
 
@@ -901,6 +904,7 @@ impl Dropdown {
     fn popup_bounds(&self, viewport: [f32; 2], count: usize) -> [f32; 4] {
         let below_y = self.y + BUTTON_Y_OFFSET + BUTTON_HEIGHT + 3.0;
         let minimum = self.header() + ITEM_HEIGHT + DROPDOWN_PADDING * 2.0;
+
         let space_below = (viewport[1] - below_y - 8.0).max(minimum);
         let space_above = (self.y + BUTTON_Y_OFFSET - 8.0).max(minimum);
 
@@ -912,6 +916,7 @@ impl Dropdown {
         } else {
             count.min(MAX_VISIBLE_ITEMS)
         };
+
         let height =
             (self.header() + rows as f32 * ITEM_HEIGHT + DROPDOWN_PADDING * 2.0).min(available);
         let y = if below_y + height + 8.0 > viewport[1] && self.y > viewport[1] - below_y {

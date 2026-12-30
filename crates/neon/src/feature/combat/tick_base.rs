@@ -185,6 +185,7 @@ impl TickBaseFeature {
         cycle.final_reach = reach;
         self.state.timer = match mode {
             Mode::Future => Timer::Burst { pending: extra },
+
             Mode::Past => {
                 cycle.frozen = extra;
 

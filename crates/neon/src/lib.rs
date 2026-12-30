@@ -151,6 +151,7 @@ pub fn setup(env: &mut Env) -> Result<(), BootstrapError> {
 
     match installed {
         Ok(()) => neon_jvm::commit_batch()?,
+
         Err(error) => {
             neon_jvm::abort_batch();
             return Err(error);

@@ -382,11 +382,13 @@ unsafe fn start(
 
     let stored_report = match super::super::take_report() {
         Ok(report) => report,
+
         Err(error) => {
             unsafe {
                 CloseHandle(thread);
                 HeapFree(heap, 0, context.cast());
             }
+
             return Err(error.into());
         }
     };

@@ -59,6 +59,7 @@ pub(super) fn render(
         width,
         label_reserve,
     } = row;
+
     let label_max_w = (width - label_reserve).max(0.0);
     let label = truncate_text(canvas, text.name(), FontFace::Medium, 7.0, label_max_w);
     let label_w = canvas.text_width(&label, FontFace::Medium, 7.0);
@@ -168,9 +169,11 @@ pub(super) fn on_key(event: &KeyEvent, text_box: &mut TextBox) {
         KeyEvent::Key { key, modifiers } => {
             text_box.key_pressed(*key, *modifiers);
         }
+
         KeyEvent::Char(ch) => {
             text_box.char_typed(*ch);
         }
+
         KeyEvent::Paste(text) => {
             text_box.paste(text);
         }

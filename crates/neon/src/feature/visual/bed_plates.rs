@@ -161,6 +161,7 @@ impl BedPlatesFeature {
 
             match layers.get_mut(&defense.name) {
                 Some((nearest, _)) => *nearest = distance.min(*nearest),
+
                 None => {
                     layers.insert(defense.name.clone(), (distance, defense.stack.clone()));
                 }

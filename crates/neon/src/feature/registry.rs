@@ -367,9 +367,11 @@ pub fn release_packet(env: &mut Env, kind: &InboundPacketKind) {
 
 pub fn frame(env: &mut Env) {
     dispatch(env, |feature, env| feature.on_frame(env));
+
     if let Err(error) = rotation::frame(env) {
         log::error!("Rotation manager failed: {error} ({error:?})");
     }
+
     manage(env, lag::frame);
 }
 

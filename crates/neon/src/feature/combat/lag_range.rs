@@ -147,6 +147,7 @@ impl Feature for LagRangeFeature {
             (true, Some(server)) => {
                 Some([self.state.trail.map_or(server, |[_, last]| last), server])
             }
+
             _ => None,
         };
 

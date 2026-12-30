@@ -24,12 +24,15 @@ pub(super) fn create_device(env: &mut Env, api: GraphicsApi) -> Result<Device, R
         (GameVersion::V1_7_10 | GameVersion::V1_8_9, GraphicsApi::OpenGl) => {
             legacy::create_opengl_device()
         }
+
         (GameVersion::V1_7_10 | GameVersion::V1_8_9, GraphicsApi::Vulkan) => {
             legacy::create_vulkan_device(env)
         }
+
         (GameVersion::V26_2 | GameVersion::V26_3 | GameVersion::V26_4, GraphicsApi::OpenGl) => {
             modern::create_opengl_device()
         }
+
         (GameVersion::V26_2 | GameVersion::V26_3 | GameVersion::V26_4, GraphicsApi::Vulkan) => {
             modern::create_vulkan_device(env)
         }

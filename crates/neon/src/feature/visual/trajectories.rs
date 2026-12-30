@@ -188,6 +188,7 @@ impl Feature for TrajectoriesFeature {
         }
 
         let [gui_width, gui_height] = gui_size(env)?;
+
         let item_offset = [-8.0 / gui_width as f32, -10.0 / gui_height as f32];
 
         let mut labels = Vec::new();
@@ -415,6 +416,7 @@ fn projectile_colors(kind: ProjectileKind) -> (Color, Color) {
             Color::rgba(200, 220, 255, 200),
             Color::rgba(200, 220, 255, 120),
         ),
+
         ProjectileKind::Potion | ProjectileKind::ExperienceBottle | ProjectileKind::Other => {
             (Color::rgba(255, 165, 0, 200), Color::rgba(255, 165, 0, 120))
         }
@@ -463,6 +465,7 @@ fn launch(
                 ..thrown
             }
         }
+
         ItemKind::Crossbow => match stack.crossbow_projectile(env)? {
             Some(CrossbowProjectile::Firework) => Launch {
                 speed: 1.6,

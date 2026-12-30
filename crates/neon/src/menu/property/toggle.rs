@@ -51,6 +51,7 @@ pub(super) fn render(
     } = row;
     let switch_w = 16.0;
     let switch_h = 9.0;
+
     let switch_x = x + width - switch_w;
     let switch_y = y + 3.25;
 

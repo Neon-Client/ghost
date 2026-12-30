@@ -79,6 +79,7 @@ impl SharedClasses {
 
         if let Some(result) = hit {
             let class = result?;
+
             return action(env, &class);
         }
 
@@ -97,6 +98,7 @@ impl SharedClasses {
                     guard.1.insert(name, Some(class.clone()));
                 });
             }
+
             Err(JvmError::ClassNotFound { .. }) => {
                 CLASS_TLS.with(|tls| {
                     let mut guard = tls.borrow_mut();
@@ -109,6 +111,7 @@ impl SharedClasses {
                     guard.1.insert(name, None);
                 });
             }
+
             Err(_) => {}
         }
 
@@ -130,6 +133,7 @@ impl SharedClasses {
 
         let class = match loaded {
             Ok(class) => class,
+
             Err(error) => {
                 env.exception_clear();
 
@@ -138,6 +142,7 @@ impl SharedClasses {
                         self.classes.write().insert(name, None);
                         JvmError::ClassNotFound { name }
                     }
+
                     error => error.into(),
                 });
             }
@@ -280,10 +285,12 @@ impl GameClasses {
 
         match found {
             Ok(_) => Ok(true),
+
             Err(jni::errors::Error::MethodNotFound { .. }) => {
                 env.exception_clear();
                 Ok(false)
             }
+
             Err(error) => {
                 env.exception_clear();
                 Err(error.into())
@@ -308,10 +315,12 @@ impl GameClasses {
 
         match found {
             Ok(_) => Ok(true),
+
             Err(jni::errors::Error::FieldNotFound { .. }) => {
                 env.exception_clear();
                 Ok(false)
             }
+
             Err(error) => {
                 env.exception_clear();
                 Err(error.into())
@@ -501,6 +510,7 @@ impl GameClasses {
 
         match loaded {
             Ok(class) => Ok(env.new_global_ref(class)?),
+
             Err(error) => {
                 env.exception_clear();
                 Err(error.into())

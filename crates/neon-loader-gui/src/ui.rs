@@ -287,6 +287,7 @@ impl LoaderUi {
             if state.status_kind == StatusKind::Success && state.status_at.elapsed() >= STATUS_HOLD
             {
                 state.status_kind = StatusKind::Idle;
+
                 if state.processes.is_empty() {
                     state.status_text = "Waiting for Minecraft...".to_owned();
                 }
@@ -873,6 +874,7 @@ impl LoaderUi {
                         };
                     }
                 }
+
                 Err(error) => {
                     state.status_kind = StatusKind::Error;
                     state.status_text = error.to_string();
@@ -915,6 +917,7 @@ impl LoaderUi {
                     state.status_kind = StatusKind::Success;
                     state.status_text = "Loaded".to_owned();
                 }
+
                 Err(error) => {
                     log::error!("Inject failed: {error}");
                     state.status_kind = StatusKind::Error;
@@ -957,6 +960,7 @@ impl LoaderUi {
                     state.status_kind = StatusKind::Success;
                     state.status_text = "Unloaded".to_owned();
                 }
+
                 Err(error) => {
                     log::error!("Unload failed: {error}");
                     state.status_kind = StatusKind::Error;

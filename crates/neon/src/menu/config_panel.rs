@@ -204,17 +204,21 @@ impl ConfigPanel {
             } => {
                 self.create_profile();
             }
+
             KeyEvent::Key {
                 key: Key::Escape, ..
             } => {
                 self.name_input.set_focused(false);
             }
+
             KeyEvent::Key { key, modifiers } => {
                 self.name_input.key_pressed(*key, *modifiers);
             }
+
             KeyEvent::Char(ch) => {
                 self.name_input.char_typed(*ch);
             }
+
             KeyEvent::Paste(text) => {
                 self.name_input.paste(text);
             }
@@ -224,6 +228,7 @@ impl ConfigPanel {
     fn refresh(&mut self) {
         match config::profiles() {
             Ok(names) => self.profiles = names,
+
             Err(error) => {
                 log::error!("Cannot list config profiles: {error} ({error:?})");
             }
@@ -250,6 +255,7 @@ impl ConfigPanel {
                 self.refresh();
                 notifications::success("Config Saved", format!("Saved '{saved}'"));
             }
+
             Err(error) => {
                 notifications::error("Save Failed", error.to_string());
             }
@@ -262,6 +268,7 @@ impl ConfigPanel {
                 self.active_profile = Some(name.to_owned());
                 notifications::success("Config Saved", format!("Updated '{name}'"));
             }
+
             Err(error) => {
                 notifications::error("Save Failed", error.to_string());
             }
@@ -275,6 +282,7 @@ impl ConfigPanel {
                 config::save();
                 notifications::success("Config Loaded", format!("Loaded '{name}'"));
             }
+
             Err(error) => {
                 notifications::error("Load Failed", error.to_string());
             }
@@ -291,6 +299,7 @@ impl ConfigPanel {
                 self.refresh();
                 notifications::success("Config Deleted", format!("Deleted '{name}'"));
             }
+
             Err(error) => {
                 notifications::error("Delete Failed", error.to_string());
             }

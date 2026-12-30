@@ -323,6 +323,7 @@ impl ModernBackend {
                 .classes
                 .static_field(env, &MOJANG.entity.enchantment_registry)?
                 .l()?;
+
             let enchantments = call_method(
                 env,
                 &registries,
@@ -334,6 +335,7 @@ impl ModernBackend {
                 .classes
                 .static_field(env, &enchantment_key(enchantment))?
                 .l()?;
+
             let holder = call_method(
                 env,
                 &enchantments,
@@ -733,6 +735,7 @@ impl ModernBackend {
         env.with_local_frame(8, |env| {
             let level = field_object(env, minecraft, &MOJANG.client.level)?;
             let profile = call_object(env, player, &MOJANG.entity.player_game_profile)?;
+
             let camera = self.classes.new_object(
                 env,
                 &MOJANG.entity.new_remote_player,

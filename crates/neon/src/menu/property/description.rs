@@ -41,6 +41,7 @@ impl DescriptionBadge {
         } = row;
         let cx = x + label_width + BADGE_GAP + BADGE_RADIUS;
         let cy = y + 2.65;
+
         let hovered = !ctx.is_popup_blocking(mouse[0], mouse[1])
             && hovering(
                 mouse[0],
@@ -56,9 +57,11 @@ impl DescriptionBadge {
 
             match self.hover_start {
                 None => self.hover_start = Some(now),
+
                 Some(start) if now.saturating_sub(start) > 220 => {
                     self.tooltip.set(true);
                 }
+
                 _ => {}
             }
         } else {

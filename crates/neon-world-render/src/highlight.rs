@@ -298,6 +298,7 @@ impl HighlightRenderer {
         let tiles = Tiles::new(extent, self.vertical);
         let core_width = config.core_width();
         let outline_width = config.outline_width.max(0.5);
+
         let seed_width = match (config.glow, config.outline) {
             (true, true) => core_width.max(outline_width),
             (true, false) => core_width,

@@ -134,6 +134,7 @@ impl AntiBotFeature {
                 Detection::TabList => {
                     tab.is_some_and(|tab| !tab.iter().any(|entry| entry.name == name))
                 }
+
                 Detection::InvalidName => !is_valid_username(&name),
                 Detection::Matrix => tab.is_some_and(|tab| {
                     tab.iter()
@@ -181,6 +182,7 @@ impl Feature for AntiBotFeature {
     ) -> Result<(), SdkError> {
         match event.kind {
             InboundPacketKind::Join => self.reset(),
+
             InboundPacketKind::Movement { entity, teleport } => {
                 if Some(entity) == self.local_id {
                     return Ok(());
@@ -194,6 +196,7 @@ impl Feature for AntiBotFeature {
 
                 *counts.entry(entity).or_default() += 1;
             }
+
             _ => {}
         }
 

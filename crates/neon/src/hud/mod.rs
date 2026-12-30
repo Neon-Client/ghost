@@ -18,20 +18,20 @@ pub const SCREEN_MARGIN: f32 = 8.0;
 static EDITING: AtomicBool = AtomicBool::new(false);
 static LAYOUT: Mutex<Layout> = Mutex::new(Layout::new());
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HudElement {
     EnabledList,
     TargetDisplay,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Edge {
     Start,
     Center,
     End,
 }
 
-#[derive(Clone, Copy, PartialEq, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Placement {
     pub horizontal: Edge,
     pub vertical: Edge,
@@ -206,6 +206,7 @@ impl HudElement {
 
         match fresh {
             Some(report) => report.size,
+
             None => {
                 let scale = layout.placements[self.index()].scale;
                 let base = self.base_size();

@@ -97,6 +97,7 @@ fn resolve_method(env: &mut Env, member: &Member) -> Option<(JMethodID, ReturnTy
 
         let id = match env.get_method_id(class, JNIString::new(member.name), sig) {
             Ok(id) => id,
+
             Err(_) => {
                 env.exception_clear();
                 return None;
@@ -150,6 +151,7 @@ fn resolve_field(env: &mut Env, member: &Member) -> Option<(JFieldID, JavaType)>
 
         let id = match env.get_field_id(class, JNIString::new(member.name), sig) {
             Ok(id) => id,
+
             Err(_) => {
                 env.exception_clear();
                 return None;

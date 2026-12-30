@@ -94,6 +94,7 @@ impl Panel {
                 panel.x = x;
                 panel.y = y;
             }
+
             Self::Config(panel) => {
                 panel.x = x;
                 panel.y = y;
@@ -477,6 +478,7 @@ fn render_bind_overlay(
                 current,
             )
         }
+
         CaptureTarget::MenuKey => (
             "Menu Keybind".to_owned(),
             "Press any key to set menu toggle, or ESC to cancel",

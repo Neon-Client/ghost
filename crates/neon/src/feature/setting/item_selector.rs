@@ -61,6 +61,7 @@ impl ItemSelector {
             Some(index) => {
                 selected.remove(index);
             }
+
             None => selected.push(id.to_owned()),
         }
 

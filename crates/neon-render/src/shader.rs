@@ -337,6 +337,7 @@ fn vertex_format(input: &VertexInput<'_>) -> Result<VertexFormat, ReflectionErro
             VertexFormat::Uint32x3,
             VertexFormat::Uint32x4,
         ],
+
         ScalarKind::Bool => {
             return Err(unsupported(UnsupportedVertexInput::Scalar {
                 scalar: input.scalar,

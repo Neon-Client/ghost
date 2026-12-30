@@ -67,6 +67,7 @@ pub(in crate::render::platform) fn create_device(env: &mut Env) -> Result<Device
     env.with_local_frame(16, |env| {
         let mappings = mappings()?;
         let device = device_backend(env)?;
+
         let instance = object(env, &device, &mappings.vulkan_instance)?;
         let instance = object(env, &instance, &mappings.vulkan_instance_handle)?;
         let logical = object(env, &device, &mappings.vulkan_logical_device)?;

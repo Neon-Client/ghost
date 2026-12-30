@@ -230,6 +230,7 @@ impl VulkanDevice {
                 .allocate(label, requirements, memory_location(descriptor.usage), true)
             {
                 Ok(allocation) => allocation,
+
                 Err(error) => {
                     unsafe { self.shared.device.destroy_buffer(buffer, None) };
                     return Err(error);
@@ -300,6 +301,7 @@ impl VulkanDevice {
                 .allocate(label, requirements, MemoryLocation::GpuOnly, false)
             {
                 Ok(allocation) => allocation,
+
                 Err(error) => {
                     unsafe { self.shared.device.destroy_image(image, None) };
                     return Err(error);
@@ -646,6 +648,7 @@ impl VulkanDevice {
                 .create_event(&vk::EventCreateInfo::default(), None)
         } {
             Ok(event) => event,
+
             Err(result) => {
                 unsafe { self.shared.device.destroy_query_pool(pool, None) };
                 return Err(VulkanError::Call {
@@ -933,6 +936,7 @@ fn create_layout(
     let pipeline_layout = match unsafe { shared.device.create_pipeline_layout(&layout_info, None) }
     {
         Ok(pipeline_layout) => pipeline_layout,
+
         Err(result) => {
             unsafe {
                 shared
@@ -975,6 +979,7 @@ fn finish_pipeline(
 ) -> Result<VulkanPipeline, VulkanError> {
     let pipeline = match result {
         Ok(pipelines) => pipelines[0],
+
         Err((_, result)) => {
             unsafe {
                 shared.device.destroy_pipeline_layout(layout, None);

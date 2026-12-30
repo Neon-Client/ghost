@@ -241,6 +241,7 @@ pub fn parse_hex(text: &str) -> Option<Color> {
             (nibble(1)? * 17) as u8,
             (nibble(2)? * 17) as u8,
         )),
+
         6 => {
             let value = u32::from_str_radix(digits, 16).ok()?;
 
@@ -250,6 +251,7 @@ pub fn parse_hex(text: &str) -> Option<Color> {
                 value as u8,
             ))
         }
+
         _ => None,
     }
 }

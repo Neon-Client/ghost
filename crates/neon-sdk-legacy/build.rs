@@ -56,7 +56,7 @@ struct Calamus {
     methods: HashMap<ObfMember, String>,
 }
 
-#[derive(PartialEq, Eq, Hash)]
+#[derive(Hash, PartialEq, Eq)]
 struct ObfMember {
     owner: String,
     name: String,
@@ -2404,14 +2404,17 @@ fn emit_version(output: &mut String, version: &VersionSpec) {
         }
 
         output.push_str("    passive_packets: &[\n");
+
         for &class in passive_packets {
             let resolved = resolve_class(&parsed, class, naming);
 
             output.push_str(&format!("        {resolved:?},\n"));
         }
+
         output.push_str("    ],\n");
 
         output.push_str("    mask_hooks: &[\n");
+
         for &(owner, wanted) in mask_hooks {
             let member = parsed.resolve(owner, &wanted, naming);
 
@@ -2420,9 +2423,11 @@ fn emit_version(output: &mut String, version: &VersionSpec) {
                 member.owner, member.name, member.descriptor,
             ));
         }
+
         output.push_str("    ],\n");
 
         output.push_str("    glint_hooks: &[\n");
+
         for &(owner, wanted) in glint_hooks {
             let member = parsed.resolve(owner, &wanted, naming);
 
@@ -2431,6 +2436,7 @@ fn emit_version(output: &mut String, version: &VersionSpec) {
                 member.owner, member.name, member.descriptor,
             ));
         }
+
         output.push_str("    ],\n");
 
         for &(field, owner, ref wanted) in COMMON_MEMBERS.iter().chain(members.iter()) {
@@ -2452,6 +2458,7 @@ fn emit_version(output: &mut String, version: &VersionSpec) {
                         member.owner, member.name, member.descriptor,
                     ));
                 }
+
                 None => output.push_str(&format!("    {field}: None,\n")),
             }
         }
@@ -2487,6 +2494,7 @@ fn parse(dir: &str) -> Parsed {
 
                 parsed.classes.insert(srg_name.to_string(), obf.to_string());
             }
+
             Some("FD:") => {
                 let (_, obf_name) = parts.next().unwrap().rsplit_once('/').unwrap();
                 let (srg_owner, srg_name) = parts.next().unwrap().rsplit_once('/').unwrap();
@@ -2501,6 +2509,7 @@ fn parse(dir: &str) -> Parsed {
                     (srg_name.to_string(), obf_name.to_string()),
                 );
             }
+
             Some("MD:") => {
                 let (_, obf_name) = parts.next().unwrap().rsplit_once('/').unwrap();
                 let _obf_desc = parts.next().unwrap();
@@ -2522,6 +2531,7 @@ fn parse(dir: &str) -> Parsed {
                         srg_desc.to_string(),
                     ));
             }
+
             _ => {}
         }
     }
@@ -2552,6 +2562,7 @@ fn parse_calamus(path: &str) -> Calamus {
             ["CLASS", obf, name] => {
                 calamus.classes.insert(obf.to_string(), name.to_string());
             }
+
             [kind @ ("FIELD" | "METHOD"), owner, descriptor, obf, name] => {
                 let members = if kind == "FIELD" {
                     &mut calamus.fields
@@ -2568,6 +2579,7 @@ fn parse_calamus(path: &str) -> Calamus {
                     name.to_string(),
                 );
             }
+
             _ => panic!("malformed line in {path}: {line}"),
         }
     }
@@ -2716,6 +2728,7 @@ impl Parsed {
                     descriptor,
                 }
             }
+
             Wanted::Method(mcp_name) => {
                 let candidates = self
                     .methods
@@ -2748,6 +2761,7 @@ impl Parsed {
                     descriptor,
                 }
             }
+
             Wanted::Overload(mcp_name, srg_desc) => {
                 let candidates = self
                     .methods
@@ -2772,6 +2786,7 @@ impl Parsed {
                     descriptor,
                 }
             }
+
             Wanted::Ctor(srg_desc) => {
                 let descriptor = resolve_descriptor(srg_desc);
 

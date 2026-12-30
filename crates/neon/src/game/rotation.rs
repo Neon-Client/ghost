@@ -448,6 +448,7 @@ impl Manager {
             if horizontal.is_infinite() && vertical.is_infinite() {
                 return Some(MAX_FRAME_DT);
             }
+
             return None;
         };
 

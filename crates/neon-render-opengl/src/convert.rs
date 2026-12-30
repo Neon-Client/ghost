@@ -32,6 +32,7 @@ pub(crate) fn pixel_format(format: TextureFormat) -> Result<PixelFormat, OpenGlE
         TextureFormat::Bgra8Unorm => (glow::RGBA8, glow::BGRA, 4, glow::UNSIGNED_BYTE),
         TextureFormat::Rgba16Float => (glow::RGBA16F, glow::RGBA, 8, glow::HALF_FLOAT),
         TextureFormat::Rgba32Uint => (glow::RGBA32UI, glow::RGBA_INTEGER, 16, glow::UNSIGNED_INT),
+
         _ => {
             return Err(OpenGlError::Unsupported {
                 operation: "this texture format",

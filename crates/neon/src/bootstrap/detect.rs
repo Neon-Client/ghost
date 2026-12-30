@@ -33,6 +33,7 @@ fn retry<T>(
                 thread::sleep(delay);
                 delay = (delay * 2).min(Duration::from_secs(2));
             }
+
             outcome => return outcome,
         }
     }
