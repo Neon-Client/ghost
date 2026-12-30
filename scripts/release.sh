@@ -96,8 +96,13 @@ fi
 
 work="$(mktemp -d)"
 restore_version=false
+unreleased_head=""
 
 cleanup() {
+    if [[ -n "$unreleased_head" ]]; then
+        git reset --quiet --soft "$unreleased_head"
+    fi
+
     if $restore_version; then
         git restore --staged --worktree Cargo.toml Cargo.lock
     fi
@@ -197,13 +202,14 @@ if ! $confirmed; then
 fi
 
 if ! git diff --quiet -- Cargo.toml Cargo.lock; then
+    unreleased_head="$(git rev-parse HEAD)"
     git commit --quiet --message "release $tag" -- Cargo.toml Cargo.lock
 fi
 
-restore_version=false
-
 step "Publishing $tag"
-git push --quiet "$remote" "$branch" || fail "could not push, the version commit is only on your local $branch"
+git -c credential.helper= -c credential.helper='!gh auth git-credential' push --quiet "$remote" "$branch" || fail "could not push, nothing was published"
+unreleased_head=""
+restore_version=false
 
 options=(--repo "$repository" --target "$(git rev-parse HEAD)" --title "$title" --notes-file "$notes")
 
