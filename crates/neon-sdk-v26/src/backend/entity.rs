@@ -1,7 +1,7 @@
 use jni::{Env, JValue, objects::JObject};
 use neon_jvm::{
     Member, call_bool, call_double, call_float, call_method, call_object, call_string, field_bool,
-    field_double, field_float, field_int, field_object, set_field_int,
+    field_double, field_float, field_int, field_object, set_field_float, set_field_int,
 };
 use neon_sdk::{
     Aabb, EntityType, GameVersion, Handle, HurtTime, Interpolation, Movement, Projectile,
@@ -556,15 +556,24 @@ impl ModernBackend {
         delta_yaw: f32,
         delta_pitch: f32,
     ) -> Result<(), SdkError> {
-        call_method(
-            env,
-            entity,
-            &MOJANG.entity.turn,
-            &[
-                JValue::Double(f64::from(delta_yaw) / 0.15),
-                JValue::Double(f64::from(delta_pitch) / 0.15),
-            ],
-        )?;
+        let turn = |rotation: Rotation| {
+            Rotation::new(rotation.yaw + delta_yaw, rotation.pitch + delta_pitch).clamp_pitch()
+        };
+        let current = turn(self.entity_rotation(env, entity)?);
+        let previous = turn(Rotation {
+            yaw: field_float(env, entity, &MOJANG.entity.y_rot_o)?,
+            pitch: field_float(env, entity, &MOJANG.entity.x_rot_o)?,
+        });
+
+        for (member, value) in [
+            (&MOJANG.entity.set_y_rot, current.yaw),
+            (&MOJANG.entity.set_x_rot, current.pitch),
+        ] {
+            call_method(env, entity, member, &[JValue::Float(value)])?;
+        }
+
+        set_field_float(env, entity, &MOJANG.entity.y_rot_o, previous.yaw)?;
+        set_field_float(env, entity, &MOJANG.entity.x_rot_o, previous.pitch)?;
 
         Ok(())
     }

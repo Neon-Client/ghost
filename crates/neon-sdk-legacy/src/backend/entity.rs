@@ -1,7 +1,7 @@
 use jni::{Env, JValue, objects::JObject};
 use neon_jvm::{
     call_bool, call_float, call_method, call_object, call_string, field_bool, field_double,
-    field_float, field_int, field_object, set_field_double, set_field_int,
+    field_float, field_int, field_object, set_field_double, set_field_float, set_field_int,
 };
 use neon_sdk::{
     Aabb, EntityType, GameVersion, Handle, HurtTime, Interpolation, Movement, Projectile,
@@ -506,15 +506,23 @@ impl LegacyBackend {
         delta_yaw: f32,
         delta_pitch: f32,
     ) -> Result<(), SdkError> {
-        call_method(
-            env,
-            entity,
-            &self.mappings.set_angles,
-            &[
-                JValue::Float(delta_yaw / 0.15),
-                JValue::Float(-delta_pitch / 0.15),
-            ],
-        )?;
+        let turn = |rotation: Rotation| {
+            Rotation::new(rotation.yaw + delta_yaw, rotation.pitch + delta_pitch).clamp_pitch()
+        };
+        let current = turn(self.entity_rotation(env, entity)?);
+        let previous = turn(Rotation {
+            yaw: field_float(env, entity, &self.mappings.prev_rotation_yaw)?,
+            pitch: field_float(env, entity, &self.mappings.prev_rotation_pitch)?,
+        });
+
+        for (member, value) in [
+            (&self.mappings.rotation_yaw, current.yaw),
+            (&self.mappings.rotation_pitch, current.pitch),
+            (&self.mappings.prev_rotation_yaw, previous.yaw),
+            (&self.mappings.prev_rotation_pitch, previous.pitch),
+        ] {
+            set_field_float(env, entity, member, value)?;
+        }
 
         Ok(())
     }

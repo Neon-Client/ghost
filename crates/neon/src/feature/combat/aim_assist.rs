@@ -9,8 +9,8 @@ use neon_ui::{Color, Ui};
 
 use crate::{
     feature::{
-        Category, Choice, ColorPicker, Feature, Listed, Metadata, MultiChoice, Number, Toggle,
-        Unit, WorldFrame,
+        Category, Choice, ColorPicker, Feature, Listed, Metadata, MultiChoice, Number, NumberRange,
+        Toggle, Unit, WorldFrame, visual::FreeLookFeature, with_enabled,
     },
     game::rotation::{self, Owner},
     options,
@@ -40,14 +40,27 @@ options! {
     }
 }
 
+options! {
+    pub enum VerticalDirection {
+        Both = "Up and down",
+        Up = "Up only",
+        Down = "Down only",
+        Free = "Free",
+    }
+}
+
 pub struct AimAssistFeature {
     aim_point: Choice<AimPoint>,
+    aim_height: NumberRange<i32>,
     range: Number<f64>,
     fov: Number<i32>,
     horizontal_speed: Number<i32>,
+    horizontal_deadzone: Number<f32>,
     vertical_speed: Number<i32>,
+    vertical_direction: Choice<VerticalDirection>,
     silent: Toggle,
     require_mouse_down: Toggle,
+    only_outside_hitbox: Toggle,
     ignore_invisible: Toggle,
     targets: MultiChoice<TargetKind>,
     fov_circle: Toggle,
@@ -58,12 +71,14 @@ pub struct AimAssistFeature {
     horizontal_offset: Number<f64>,
     vertical_offset: Number<f64>,
     speed_variation: Number<i32>,
+    drift_time: NumberRange<i32>,
     state: State,
 }
 
 struct State {
     target_id: Option<i32>,
     focal_y: Option<f32>,
+    partial_tick: f32,
     wander: Wanders,
 }
 
@@ -93,6 +108,8 @@ struct Target {
     id: i32,
     desired: Rotation,
     angle: f32,
+    camera_on_hitbox: bool,
+    aim_on_hitbox: bool,
 }
 
 impl AimAssistFeature {
@@ -102,22 +119,43 @@ impl AimAssistFeature {
                 "Closest aims at the point of the hitbox nearest your eyes for the most reach. \
                  Crosshair aims at the point of the hitbox nearest where you are looking",
             ),
+            aim_height: NumberRange::new("aim_height", "Aim height", 0..=100, [0, 100])
+                .unit(Unit::Percentage),
             range: Number::new("range", "Range", 1.0..=8.0, 4.5).step(0.1),
             fov: Number::new("fov", "FOV", 5..=360, 60).unit(Unit::Degrees),
-            horizontal_speed: Number::new("horizontal_speed", "Horizontal speed", 0..=180, 30)
+            horizontal_speed: Number::new("horizontal_speed", "Horizontal speed", 0..=360, 30)
                 .unit(Unit::Degrees)
+                .uncapped()
                 .description(
                     "Most it corrects horizontally per second. The same at any distance from the \
                      target, so moving your mouse faster than this always wins",
                 ),
-            vertical_speed: Number::new("vertical_speed", "Vertical speed", 0..=180, 15)
+            horizontal_deadzone: Number::new(
+                "horizontal_deadzone",
+                "Horizontal deadzone",
+                0.0..=15.0,
+                0.0,
+            )
+            .step(0.1)
+            .unit(Unit::Degrees)
+            .description("How far off your aim can be horizontally before it corrects"),
+            vertical_speed: Number::new("vertical_speed", "Vertical speed", 0..=360, 15)
                 .unit(Unit::Degrees)
+                .uncapped()
                 .description(
                     "Most it corrects vertically per second. The same at any distance from the \
                      target, so moving your mouse faster than this always wins",
                 ),
+            vertical_direction: Choice::new(
+                "vertical_direction",
+                "Vertical direction",
+                VerticalDirection::Both,
+            )
+            .description("Which way it may move your aim vertically. Free keeps your own pitch"),
             silent: Toggle::new("silent", "Silent", false),
             require_mouse_down: Toggle::new("only_while_clicking", "Require mouse down", true),
+            only_outside_hitbox: Toggle::new("only_outside_hitbox", "Only outside hitbox", false)
+                .description("Stops assisting while you are already aiming at the target's hitbox"),
             ignore_invisible: Toggle::new("ignore_invisible", "Ignore invisible", true),
             targets: MultiChoice::new("targets", "Targets", &[TargetKind::Players])
                 .required()
@@ -155,9 +193,13 @@ impl AimAssistFeature {
             speed_variation: Number::new("random_speed", "Speed variation", 0..=100, 30)
                 .unit(Unit::Percentage)
                 .description("How much the horizontal and vertical speeds drift up and down"),
+            drift_time: NumberRange::new("random_drift_time", "Drift time", 100..=5000, [250, 700])
+                .unit(Unit::Milliseconds)
+                .description("How long each random drift takes. Higher sways slower"),
             state: State {
                 target_id: None,
                 focal_y: None,
+                partial_tick: 1.0,
                 wander: Wanders::default(),
             },
         }
@@ -180,12 +222,15 @@ impl AimAssistFeature {
             return Ok(None);
         };
 
-        let eye = player.eye_position(env)?;
+        let partial_tick = self.state.partial_tick;
+        let eye = player.interpolated_eye_position(env, partial_tick)?;
         let look = aim_rotation.look_vector();
+        let camera_look = camera_rotation.look_vector();
         let range = self.range.get();
         let range_squared = range * range;
         let max_half_fov = (self.fov.get() as f32) * 0.5;
         let aim_point = self.aim_point.get();
+        let aim_height = self.aim_height.ends();
         let ignore_invisible = self.ignore_invisible.get();
         let border = if backend()?.info().version.is_legacy() {
             LEGACY_COLLISION_BORDER
@@ -208,15 +253,21 @@ impl AimAssistFeature {
                 continue;
             }
 
-            let bounds = candidate.bounding_box(env)?.inflate(border);
+            let feet = candidate.interpolated_position(env, partial_tick)?;
+            let bounds = Aabb::around(feet, candidate.size(env)?).inflate(border);
 
             if bounds.distance_squared(eye) > range_squared {
                 continue;
             }
 
+            let aim_bounds = if aim_point == AimPoint::Head {
+                bounds
+            } else {
+                height_band(bounds, aim_height)
+            };
             let point = offset_point(
-                aim_point_for(aim_point, bounds, eye, look),
-                bounds,
+                aim_point_for(aim_point, aim_bounds, eye, look),
+                aim_bounds,
                 eye,
                 offset,
             );
@@ -232,6 +283,10 @@ impl AimAssistFeature {
                     id: candidate.id(env)?,
                     desired,
                     angle,
+                    camera_on_hitbox: bounds
+                        .ray_entry(eye, eye + camera_look.scale(range))
+                        .is_some(),
+                    aim_on_hitbox: bounds.ray_entry(eye, eye + look.scale(range)).is_some(),
                 });
             }
         }
@@ -291,18 +346,25 @@ impl Feature for AimAssistFeature {
     }
 
     fn settings(&self) -> Vec<Listed<'_>> {
+        let assists_pitch = self.vertical_direction.get() != VerticalDirection::Free;
+
         settings![
             self.aim_point,
+            self.aim_height => assists_pitch && self.aim_point.get() != AimPoint::Head,
             self.range,
             self.fov,
             self.horizontal_speed,
-            self.vertical_speed,
+            self.horizontal_deadzone,
+            self.vertical_direction,
+            self.vertical_speed => assists_pitch,
             self.randomize,
             self.horizontal_offset => self.randomize.get(),
-            self.vertical_offset => self.randomize.get(),
+            self.vertical_offset => assists_pitch && self.randomize.get(),
             self.speed_variation => self.randomize.get(),
+            self.drift_time => self.randomize.get(),
             self.silent,
             self.require_mouse_down,
+            self.only_outside_hitbox,
             self.ignore_invisible,
             self.targets,
             self.fov_circle,
@@ -334,14 +396,19 @@ impl Feature for AimAssistFeature {
         if self.randomize.get() {
             let now = Instant::now();
             let wander = &mut self.state.wander;
+            let drift_time = &self.drift_time;
             let variation = f64::from(self.speed_variation.get()) / 100.0;
 
             offset = Offset {
-                horizontal: wander.horizontal_offset.sample(now) * self.horizontal_offset.get(),
-                vertical: wander.vertical_offset.sample(now) * self.vertical_offset.get(),
+                horizontal: wander.horizontal_offset.sample(now, drift_time)
+                    * self.horizontal_offset.get(),
+                vertical: wander.vertical_offset.sample(now, drift_time)
+                    * self.vertical_offset.get(),
             };
-            horizontal *= (1.0 + wander.horizontal_speed.sample(now) * variation).max(0.0) as f32;
-            vertical *= (1.0 + wander.vertical_speed.sample(now) * variation).max(0.0) as f32;
+            horizontal *=
+                (1.0 + wander.horizontal_speed.sample(now, drift_time) * variation).max(0.0) as f32;
+            vertical *=
+                (1.0 + wander.vertical_speed.sample(now, drift_time) * variation).max(0.0) as f32;
         }
 
         let active = (horizontal > 0.0 || vertical > 0.0)
@@ -356,8 +423,12 @@ impl Feature for AimAssistFeature {
             return Ok(());
         }
 
-        let camera_rotation = player.rotation(env)?;
-        let silent = self.silent.get();
+        let free_look = with_enabled::<FreeLookFeature, _>(FreeLookFeature::frozen).flatten();
+        let camera_rotation = match free_look {
+            Some(frozen) => frozen,
+            None => player.rotation(env)?,
+        };
+        let silent = self.silent.get() || free_look.is_some();
 
         let aim_rotation = if silent {
             rotation::current().unwrap_or(camera_rotation)
@@ -381,10 +452,41 @@ impl Feature for AimAssistFeature {
 
         let target_changed = self.state.target_id.replace(target.id) != Some(target.id);
 
-        rotation::to(Owner::AimAssist, target.desired)
+        let only_outside_hitbox = self.only_outside_hitbox.get();
+
+        if only_outside_hitbox && target.camera_on_hitbox {
+            rotation::release(Owner::AimAssist);
+            return Ok(());
+        }
+
+        let mut desired = if only_outside_hitbox && target.aim_on_hitbox {
+            aim_rotation
+        } else {
+            target.desired
+        };
+
+        let deadzone = self.horizontal_deadzone.get();
+
+        desired.yaw -= aim_rotation
+            .delta_to(desired)
+            .yaw
+            .clamp(-deadzone, deadzone);
+
+        match self.vertical_direction.get() {
+            VerticalDirection::Both => {}
+            VerticalDirection::Up => desired.pitch = desired.pitch.min(camera_rotation.pitch),
+            VerticalDirection::Down => desired.pitch = desired.pitch.max(camera_rotation.pitch),
+            VerticalDirection::Free => {
+                desired.pitch = camera_rotation.pitch;
+                vertical = f32::INFINITY;
+            }
+        }
+
+        rotation::to(Owner::AimAssist, desired)
             .silent(silent)
             .speed(horizontal, vertical)
             .linear(true)
+            .correct_movement(free_look.is_none())
             .reset_pending(target_changed)
             .apply();
 
@@ -420,6 +522,8 @@ impl Feature for AimAssistFeature {
         frame: &WorldFrame,
         scene: &mut Scene,
     ) -> Result<(), SdkError> {
+        self.state.partial_tick = frame.camera.partial_tick;
+
         if self.fov_circle.get() {
             let matrix = &frame.camera.view_projection;
             let focal_y =
@@ -490,7 +594,7 @@ fn aim_point_for(mode: AimPoint, bounds: Aabb, eye: Vec3, look: Vec3) -> Vec3 {
 }
 
 impl Wander {
-    fn sample(&mut self, now: Instant) -> f64 {
+    fn sample(&mut self, now: Instant, drift_time: &NumberRange<i32>) -> f64 {
         let started = *self.started.get_or_insert_with(|| {
             self.to = random_unit();
             now
@@ -501,7 +605,7 @@ impl Wander {
             self.from = self.to;
             self.to = random_unit();
             self.started = Some(now);
-            self.duration = Duration::from_millis(fastrand::u64(250..=700));
+            self.duration = Duration::from_millis(drift_time.sample() as u64);
 
             return self.from;
         }
@@ -545,6 +649,16 @@ fn offset_point(point: Vec3, bounds: Aabb, eye: Vec3, offset: Offset) -> Vec3 {
         };
 
     inset_by(bounds, AIM_INSET).closest_point(shifted)
+}
+
+fn height_band(bounds: Aabb, [low, high]: [i32; 2]) -> Aabb {
+    let height = bounds.max.y - bounds.min.y;
+    let height_at = |percent: i32| bounds.min.y + height * f64::from(percent) / 100.0;
+
+    Aabb {
+        min: bounds.min.with_y(height_at(low)),
+        max: bounds.max.with_y(height_at(high)),
+    }
 }
 
 fn inset_by(bounds: Aabb, amount: f64) -> Aabb {

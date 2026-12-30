@@ -44,6 +44,7 @@ pub struct Number<T = f64> {
     bounds: RangeInclusive<T>,
     step: Option<T>,
     unit: Unit,
+    uncapped: bool,
     value: Mutex<T>,
 }
 
@@ -192,6 +193,7 @@ impl<T: Copy> Number<T> {
             bounds,
             step: None,
             unit: Unit::Number,
+            uncapped: false,
             value: Mutex::new(value),
         }
     }
@@ -210,6 +212,11 @@ impl<T: Copy> Number<T> {
         self.unit = unit;
         self
     }
+
+    pub const fn uncapped(mut self) -> Self {
+        self.uncapped = true;
+        self
+    }
 }
 
 impl<T: Scalar> Number<T> {
@@ -218,7 +225,13 @@ impl<T: Scalar> Number<T> {
     }
 
     pub fn set(&self, value: T) {
-        *self.value.lock() = value.clamp_between(*self.bounds.start(), *self.bounds.end());
+        let capped = if self.uncapped {
+            value
+        } else {
+            value.min_value(*self.bounds.end())
+        };
+
+        *self.value.lock() = capped.max_value(*self.bounds.start());
     }
 
     pub fn step_size(&self) -> f64 {

@@ -18,6 +18,10 @@ impl FreeLookFeature {
             previous_perspective: None,
         }
     }
+
+    pub fn frozen(&self) -> Option<Rotation> {
+        self.frozen
+    }
 }
 
 impl Feature for FreeLookFeature {
