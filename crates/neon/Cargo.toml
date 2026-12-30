@@ -1,0 +1,57 @@
+[package]
+name = "neon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+neon-tls.workspace = true
+ctor.workspace = true
+jni.workspace = true
+neon-ui.workspace = true
+neon-ui-render.workspace = true
+neon-world-render.workspace = true
+neon-render.workspace = true
+neon-render-opengl.workspace = true
+neon-render-vulkan.workspace = true
+parking_lot.workspace = true
+arboard.workspace = true
+serde_json.workspace = true
+sdl3-sys.workspace = true
+neon-jvm.workspace = true
+neon-sdk.workspace = true
+neon-mapping = { workspace = true, features = ["runtime"] }
+neon-sdk-legacy.workspace = true
+neon-sdk-v26.workspace = true
+thiserror.workspace = true
+log.workspace = true
+simplelog.workspace = true
+fastrand.workspace = true
+ureq.workspace = true
+rustls.workspace = true
+md-5 = "0.10.6"
+open = { version = "5.4.5", features = ["shellexecute-on-windows"] }
+rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] }
+png = { version = "0.17", default-features = false }
+base64.workspace = true
+chacha20poly1305.workspace = true
+rand.workspace = true
+zeroize.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc.workspace = true
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = {
+    workspace = true,
+    features = [
+        "Win32_Foundation",
+        "Win32_Security",
+        "Win32_System_Diagnostics_Debug",
+        "Win32_System_Memory",
+        "Win32_System_Threading"
+    ]
+}

@@ -1,0 +1,10 @@
+[package]
+name = "neon-render-opengl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+glow.workspace = true
+neon-render.workspace = true
+thiserror.workspace = true

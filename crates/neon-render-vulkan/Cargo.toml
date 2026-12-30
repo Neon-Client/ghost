@@ -1,0 +1,11 @@
+[package]
+name = "neon-render-vulkan"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ash = { workspace = true, features = ["std", "debug"] }
+gpu-allocator = { version = "0.28", default-features = false, features = ["std", "vulkan"] }
+neon-render.workspace = true
+thiserror.workspace = true

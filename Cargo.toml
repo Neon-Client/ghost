@@ -1,0 +1,82 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+
+[workspace.dependencies]
+jni = "0.22.4"
+ctor = "1.0.14"
+libloading = "0.9.1"
+thiserror = "2.0.21"
+parking_lot = "0.13.0"
+sysinfo = "0.40.5"
+nix = { version = "0.32.0", features = ["ptrace", "signal", "process"] }
+libc = "0.2.191"
+windows-sys = { version = "0.101.0", features = ["Win32_System_LibraryLoader"] }
+log = "0.4.35"
+serde_json = "1"
+fastrand = "2.5.0"
+env_logger = "0.11.12"
+simplelog = "0.12.2"
+neon-jvm.path = "crates/neon-jvm"
+neon-loader.path = "crates/neon-loader"
+neon-mapping.path = "crates/neon-mapping"
+neon-sdk.path = "crates/neon-sdk"
+neon-sdk-legacy.path = "crates/neon-sdk-legacy"
+neon-sdk-v26.path = "crates/neon-sdk-v26"
+ash = { version = "0.38", default-features = false }
+bytemuck = "1.25.2"
+sdl3-sys = { version = "0.7.4", default-features = false, features = ["no-link"] }
+neon-render.path = "crates/neon-render"
+neon-render-shader.path = "crates/neon-render-shader"
+neon-render-vulkan.path = "crates/neon-render-vulkan"
+neon-ui-render.path = "crates/neon-ui-render"
+neon-world-render.path = "crates/neon-world-render"
+neon-ui.path = "crates/neon-ui"
+ttf-parser = "0.25"
+glow = "0.18"
+neon-render-opengl.path = "crates/neon-render-opengl"
+neon-tls.path = "crates/neon-tls"
+arboard = { version = "3.6", default-features = false, features = ["wayland-data-control"] }
+chacha20poly1305 = "0.10.1"
+base64 = "0.22"
+rand = "0.8.5"
+sha2 = "0.10.9"
+zeroize = "1.8"
+ureq = {
+    version = "3.6.1",
+    default-features = false,
+    features = [
+        "rustls-no-provider",
+        "rustls-webpki-roots",
+        "gzip"
+    ]
+}
+rustls = {
+    version = "0.23.49",
+    default-features = false,
+    features = [
+        "ring",
+        "std",
+        "tls12",
+        "logging"
+    ]
+}
+
+[profile.dev]
+opt-level = 1
+incremental = false
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+opt-level = 2
+codegen-units = 1
+panic = "abort"
+strip = true
+trim-paths = "all"

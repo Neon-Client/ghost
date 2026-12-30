@@ -1,0 +1,10 @@
+[package]
+name = "neon-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+neon-ui-render.workspace = true
+parking_lot.workspace = true
+sdl3-sys.workspace = true

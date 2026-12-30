@@ -1,0 +1,14 @@
+[package]
+name = "neon-sdk-legacy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+neon-tls.workspace = true
+glow.workspace = true
+jni.workspace = true
+libloading.workspace = true
+neon-jvm.workspace = true
+neon-sdk.workspace = true
+parking_lot.workspace = true

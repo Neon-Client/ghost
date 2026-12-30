@@ -1,0 +1,18 @@
+[package]
+name = "neon-mapping"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+fastrand.workspace = true
+
+[features]
+runtime = ["dep:windows-sys"]
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = {
+    workspace = true,
+    optional = true,
+    features = ["Win32_Foundation", "Win32_System_Memory", "Win32_System_Threading"]
+}

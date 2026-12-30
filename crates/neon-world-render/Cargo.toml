@@ -1,0 +1,13 @@
+[package]
+name = "neon-world-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+bytemuck = { workspace = true, features = ["derive"] }
+neon-render.workspace = true
+neon-ui.workspace = true
+
+[build-dependencies]
+neon-render-shader.workspace = true
