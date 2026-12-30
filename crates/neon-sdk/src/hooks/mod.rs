@@ -9,8 +9,9 @@ pub use camera::{
     set_camera_override, set_freecam_active, set_freecam_input, set_freecam_rotation,
 };
 pub use player::{
-    ItemUseMovement, MovementInputOverride, install_player_hooks, item_use_movement,
-    movement_input_override, set_item_use_movement, set_movement_input_override,
+    ItemUseMovement, MovementInputOverride, has_block_animation, install_player_hooks,
+    item_use_movement, movement_input_override, set_block_animation, set_item_use_movement,
+    set_movement_input_override,
 };
 pub use rotation::{
     SilentRotation, correct_movement_input, correct_movement_keys, has_silent_rotation,

@@ -326,6 +326,7 @@ pub fn shut_down(env: &mut Env) {
 
     neon_sdk::set_movement_input_override(MovementInputOverride::default());
     neon_sdk::set_item_use_movement(None);
+    neon_sdk::set_block_animation(false);
     neon_sdk::set_ignore_horizontal_velocity(false);
     neon_sdk::set_camera_override(neon_sdk::CameraOverride::default());
     neon_sdk::set_freecam_active(false);

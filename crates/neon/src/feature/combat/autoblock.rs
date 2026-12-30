@@ -6,7 +6,7 @@ use std::{
 use jni::Env;
 use neon_sdk::{
     AttackEntity, ItemKind, LocalPlayer, Minecraft, MouseButton, OutboundPacketKind, SdkError,
-    SendPacket,
+    SendPacket, backend, set_block_animation,
 };
 
 use crate::{
@@ -42,6 +42,7 @@ pub struct AutoBlockFeature {
     rcps: NumberRange,
     require_right_click: Toggle,
     blink: Toggle,
+    always_show_block_animation: Toggle,
     state: State,
 }
 
@@ -69,6 +70,11 @@ impl AutoBlockFeature {
             rcps: NumberRange::new("rcps", "RCPS", 1.0..=10.0, [7.0, 10.0]),
             require_right_click: Toggle::new("require_right_click", "Require right click", true),
             blink: Toggle::new("blink", "Blink", false),
+            always_show_block_animation: Toggle::new(
+                "always_show_block_animation",
+                "Show block animation",
+                false,
+            ),
             state: State {
                 cycle: None,
                 last_left_click: None,
@@ -174,12 +180,14 @@ impl Feature for AutoBlockFeature {
 
     fn settings(&self) -> Vec<Listed<'_>> {
         let legit = self.mode.get() == AutoBlockMode::Legit;
+        let legacy = backend().is_ok_and(|backend| backend.info().version.is_legacy());
 
         settings![
             self.mode,
             self.rcps => legit,
             self.require_right_click => legit,
             self.blink => legit,
+            self.always_show_block_animation => legit,
         ]
     }
 
@@ -221,6 +229,7 @@ impl Feature for AutoBlockFeature {
     fn on_disable(&mut self, env: &mut Env) -> Result<(), SdkError> {
         ACTIVE.store(false, Ordering::Relaxed);
         PENDING_BLOCK.store(false, Ordering::Relaxed);
+        set_block_animation(false);
 
         self.state.dispatch_packets();
         self.state.last_left_click = None;
@@ -250,6 +259,7 @@ impl Feature for AutoBlockFeature {
 
         let Some(player) = minecraft.player(env)? else {
             ACTIVE.store(false, Ordering::Relaxed);
+            set_block_animation(false);
             self.state.cycle = None;
             self.state.last_left_click = None;
             self.state.dispatch_packets();
@@ -258,6 +268,8 @@ impl Feature for AutoBlockFeature {
 
         let now = Instant::now();
         let active = self.check_active(env, &minecraft, &player, now)?;
+
+        set_block_animation(active && self.always_show_block_animation.get());
 
         if !active {
             ACTIVE.store(false, Ordering::Relaxed);

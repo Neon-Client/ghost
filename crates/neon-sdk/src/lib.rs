@@ -35,12 +35,13 @@ pub use highlight::{
 pub use hooks::{
     CameraOverride, FreecamInput, ItemUseMovement, MovementInputOverride, SilentRotation,
     correct_movement_input, correct_movement_keys, disables_camera_clipping, freecam_active,
-    freecam_input, freecam_rotation, freecam_turn, has_ignore_horizontal_velocity,
-    has_silent_rotation, hides_hurt_effect, install_camera_hooks, install_freecam_hooks,
-    install_player_hooks, install_velocity_hook, item_use_movement, movement_input_override,
-    set_camera_override, set_freecam_active, set_freecam_input, set_freecam_rotation,
-    set_ignore_horizontal_velocity, set_item_use_movement, set_movement_input_override,
-    set_silent_rotation, silent_rotation, take_ignore_horizontal_velocity,
+    freecam_input, freecam_rotation, freecam_turn, has_block_animation,
+    has_ignore_horizontal_velocity, has_silent_rotation, hides_hurt_effect, install_camera_hooks,
+    install_freecam_hooks, install_player_hooks, install_velocity_hook, item_use_movement,
+    movement_input_override, set_block_animation, set_camera_override, set_freecam_active,
+    set_freecam_input, set_freecam_rotation, set_ignore_horizontal_velocity, set_item_use_movement,
+    set_movement_input_override, set_silent_rotation, silent_rotation,
+    take_ignore_horizontal_velocity,
 };
 pub use hud_item::{
     HudItem, SkinImage, clear_hud_items, gui_size, has_hud_items, install_hud_item_renderer,

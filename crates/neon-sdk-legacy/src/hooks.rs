@@ -11,10 +11,10 @@ use neon_jvm::{
 use neon_sdk::{
     BlockState, FreecamInput, Rotation, ScreenKind, SdkError, SilentRotation,
     correct_movement_input, disables_camera_clipping, dispatch_inventory_move, freecam_active,
-    freecam_turn, has_full_bright, has_hidden_nametags, has_ignore_horizontal_velocity,
-    has_inventory_move, has_silent_rotation, has_visible_blocks, hides_hurt_effect,
-    is_block_visible, is_nametag_hidden, item_use_movement, movement_input_override,
-    set_freecam_input, silent_rotation, take_ignore_horizontal_velocity,
+    freecam_turn, has_block_animation, has_full_bright, has_hidden_nametags,
+    has_ignore_horizontal_velocity, has_inventory_move, has_silent_rotation, has_visible_blocks,
+    hides_hurt_effect, is_block_visible, is_nametag_hidden, item_use_movement,
+    movement_input_override, set_freecam_input, silent_rotation, take_ignore_horizontal_velocity,
 };
 use parking_lot::Mutex;
 
@@ -51,6 +51,7 @@ pub(crate) fn install(
     crate::input::install(env, classes)?;
     install_on_update(env, classes, mappings)?;
     install_move_input(env, classes, mappings)?;
+    install_block_animation(env, classes, mappings)?;
     install_render_living(env, classes, mappings)?;
     install_model_pitch(env, classes, mappings)?;
 
@@ -486,6 +487,28 @@ fn install_on_update(
             result
                 .and_then(|value| restore.map(|()| value))
                 .and_then(|value| arm_fix.map(|()| Outcome::Return(value)))
+        },
+    )?;
+
+    Ok(())
+}
+
+fn install_block_animation(
+    env: &mut Env,
+    classes: &GameClasses,
+    mappings: &'static Mappings,
+) -> Result<(), SdkError> {
+    neon_jvm::hook_guarded(
+        env,
+        classes,
+        &mappings.item_in_use_count,
+        has_block_animation,
+        move |env, invocation| {
+            Ok(if is_local_player(env, mappings, invocation.receiver())? {
+                Outcome::Return(Value::Int(1))
+            } else {
+                Outcome::Proceed
+            })
         },
     )?;
 

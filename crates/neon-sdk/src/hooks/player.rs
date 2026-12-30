@@ -1,3 +1,5 @@
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use jni::Env;
 use parking_lot::Mutex;
 
@@ -8,6 +10,7 @@ static INPUT_OVERRIDE: Mutex<MovementInputOverride> = Mutex::new(MovementInputOv
     force_jump: false,
 });
 static ITEM_USE_MOVEMENT: Mutex<Option<ItemUseMovement>> = Mutex::new(None);
+static BLOCK_ANIMATION: AtomicBool = AtomicBool::new(false);
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct MovementInputOverride {
@@ -41,6 +44,14 @@ pub fn set_item_use_movement(movement: Option<ItemUseMovement>) {
 
 pub fn item_use_movement() -> Option<ItemUseMovement> {
     *ITEM_USE_MOVEMENT.lock()
+}
+
+pub fn set_block_animation(shown: bool) {
+    BLOCK_ANIMATION.store(shown, Ordering::SeqCst);
+}
+
+pub fn has_block_animation() -> bool {
+    BLOCK_ANIMATION.load(Ordering::SeqCst)
 }
 
 pub fn install_player_hooks(env: &mut Env) -> Result<(), SdkError> {
