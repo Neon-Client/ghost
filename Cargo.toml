@@ -8,19 +8,19 @@ edition = "2024"
 license = "AGPL-3.0-only"
 
 [workspace.dependencies]
-jni = "0.22.4"
-ctor = "1.0.14"
+jni = "0.22.5"
+ctor = "1.0.15"
 libloading = "0.9.1"
-thiserror = "2.0.21"
+thiserror = "2.0.27"
 parking_lot = "0.13.0"
 sysinfo = "0.40.5"
 nix = { version = "0.32.0", features = ["ptrace", "signal", "process"] }
-libc = "0.2.191"
+libc = "0.2.192"
 windows-sys = { version = "0.101.0", features = ["Win32_System_LibraryLoader"] }
 log = "0.4.35"
 serde_json = "1"
 fastrand = "2.5.0"
-env_logger = "0.11.12"
+env_logger = "0.11.13"
 simplelog = "0.12.2"
 neon-jvm.path = "crates/neon-jvm"
 neon-loader.path = "crates/neon-loader"
@@ -41,12 +41,12 @@ ttf-parser = "0.25"
 glow = "0.18"
 neon-render-opengl.path = "crates/neon-render-opengl"
 neon-tls.path = "crates/neon-tls"
-arboard = { version = "3.6", default-features = false, features = ["wayland-data-control"] }
+arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
 chacha20poly1305 = "0.10.1"
 base64 = "0.22"
-rand = "0.8.5"
+rand = "0.8.8"
 sha2 = "0.10.9"
-zeroize = "1.8"
+zeroize = "1.9"
 ureq = {
     version = "3.6.1",
     default-features = false,
