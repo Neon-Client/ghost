@@ -999,6 +999,10 @@ impl Backend for ModernBackend {
     fn gui_size(&self, env: &mut Env) -> Result<[i32; 2], SdkError> {
         ModernBackend::gui_size(self, env)
     }
+
+    fn effect_icon_area(&self, env: &mut Env) -> Result<Option<[i32; 2]>, SdkError> {
+        ModernBackend::effect_icon_area(self, env)
+    }
 }
 
 fn non_null<'local>(

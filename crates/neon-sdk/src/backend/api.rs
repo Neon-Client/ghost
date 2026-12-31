@@ -592,4 +592,6 @@ pub trait Backend: Send + Sync {
     fn render_hud_items(&self, env: &mut Env) -> Result<(), SdkError>;
 
     fn gui_size(&self, env: &mut Env) -> Result<[i32; 2], SdkError>;
+
+    fn effect_icon_area(&self, env: &mut Env) -> Result<Option<[i32; 2]>, SdkError>;
 }

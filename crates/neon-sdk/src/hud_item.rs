@@ -65,6 +65,10 @@ pub fn gui_size(env: &mut Env) -> Result<[i32; 2], SdkError> {
     backend()?.gui_size(env)
 }
 
+pub fn effect_icon_area(env: &mut Env) -> Result<Option<[i32; 2]>, SdkError> {
+    backend()?.effect_icon_area(env)
+}
+
 pub fn render_hud_items(env: &mut Env) -> Result<(), SdkError> {
     if !has_hud_items() {
         return Ok(());

@@ -555,11 +555,9 @@ impl<'a> Canvas<'a> {
             None
         };
         let first = self.painter.shapes(&edges);
-        let mut primitive = Primitive::new(
-            PrimitiveKind::Merged,
-            self.transform.rect(left, top, right - left, bottom - top),
-            color.packed(),
-        );
+        let bounds = self.transform.rect(left, top, right - left, bottom - top);
+
+        let mut primitive = Primitive::new(PrimitiveKind::Merged, bounds, color.packed());
 
         self.apply_gradient(&mut primitive, gradient, Paint::Screen);
 
@@ -571,11 +569,16 @@ impl<'a> Canvas<'a> {
             radius * scale,
             smoothing * scale,
         ];
+
+        let [x, y, width, height] = bounds;
+        let tolerance = SCREEN_EDGE_TOLERANCE * self.base.scale;
+        let [screen_width, screen_height] = self.size.map(|extent| extent * self.base.scale);
+
         primitive.radii = [
-            left <= SCREEN_EDGE_TOLERANCE,
-            top <= SCREEN_EDGE_TOLERANCE,
-            right >= self.size[0] - SCREEN_EDGE_TOLERANCE,
-            bottom >= self.size[1] - SCREEN_EDGE_TOLERANCE,
+            x <= tolerance,
+            y <= tolerance,
+            x + width >= screen_width - tolerance,
+            y + height >= screen_height - tolerance,
         ]
         .map(|flush| if flush { 1.0 } else { 0.0 });
 

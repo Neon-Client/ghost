@@ -531,7 +531,7 @@ impl ModernBackend {
         })
     }
 
-    fn current_screen<'local>(
+    pub(super) fn current_screen<'local>(
         &self,
         env: &mut Env<'local>,
         minecraft: &JObject,

@@ -44,8 +44,8 @@ pub use hooks::{
     take_ignore_horizontal_velocity,
 };
 pub use hud_item::{
-    HudItem, SkinImage, clear_hud_items, gui_size, has_hud_items, install_hud_item_renderer,
-    render_hud_items, set_hud_items, with_hud_items,
+    HudItem, SkinImage, clear_hud_items, effect_icon_area, gui_size, has_hud_items,
+    install_hud_item_renderer, render_hud_items, set_hud_items, with_hud_items,
 };
 pub use nametag::{
     clear_hidden_nametags, has_hidden_nametags, install_nametag_filter, is_nametag_hidden,

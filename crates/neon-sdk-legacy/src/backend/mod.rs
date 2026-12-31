@@ -1017,6 +1017,10 @@ impl Backend for LegacyBackend {
     fn gui_size(&self, env: &mut Env) -> Result<[i32; 2], SdkError> {
         LegacyBackend::gui_size(self, env)
     }
+
+    fn effect_icon_area(&self, _env: &mut Env) -> Result<Option<[i32; 2]>, SdkError> {
+        Ok(None)
+    }
 }
 
 fn non_null<'local>(

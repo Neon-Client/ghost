@@ -3,12 +3,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use jni::{Env, JValue, objects::JObject};
 use neon_jvm::{
     DetourError, DetourResult, Invocation, Member, Outcome, Value, call_bool, call_method,
-    call_object, field_float, field_int, field_object, java_string, set_field_float, set_field_int,
-    set_field_object,
+    call_object, elements, field_float, field_int, field_object, java_string, set_field_float,
+    set_field_int, set_field_object,
 };
 use neon_sdk::{AppliedAccount, Camera, GameVersion, Handle, SdkError, SkinImage, TimerStep};
 
-use super::ModernBackend;
+use super::{ModernBackend, non_null};
 use crate::{camera, mappings::MOJANG};
 
 const VIA_FABRIC_PLUS_API: Member = Member::new(
@@ -555,6 +555,71 @@ impl ModernBackend {
                 call_method(env, &window, &MOJANG.client.gui_scaled_width, &[])?.i()?,
                 call_method(env, &window, &MOJANG.client.gui_scaled_height, &[])?.i()?,
             ])
+        })
+    }
+
+    pub(super) fn effect_icon_area(&self, env: &mut Env) -> Result<Option<[i32; 2]>, SdkError> {
+        const COLUMN_WIDTH: i32 = 25;
+        const BENEFICIAL_BOTTOM: i32 = 25;
+        const HARMFUL_BOTTOM: i32 = 51;
+
+        env.with_local_frame(8, |env| {
+            let minecraft = self.minecraft_local(env)?;
+            let player = field_object(env, &minecraft, &MOJANG.client.player)?;
+            let gui = field_object(env, &minecraft, &MOJANG.client.gui)?;
+
+            if player.is_null() || gui.is_null() {
+                return Ok(None);
+            }
+
+            let hud = field_object(env, &gui, &MOJANG.chat.hud)?;
+            let hud = non_null(hud, "Gui.hud")?;
+
+            if call_bool(env, &hud, &MOJANG.entity.hud_is_hidden)? {
+                return Ok(None);
+            }
+
+            if let Some(screen) = self.current_screen(env, &minecraft)?
+                && call_bool(env, &screen, &MOJANG.entity.screen_shows_active_effects)?
+            {
+                return Ok(None);
+            }
+
+            let effects = call_object(env, &player, &MOJANG.entity.active_effects)?;
+            let mut beneficial = 0;
+            let mut harmful = 0;
+
+            for effect in &elements(env, &effects)? {
+                if !call_bool(env, effect, &MOJANG.entity.effect_instance_show_icon)? {
+                    continue;
+                }
+
+                let is_beneficial = env.with_local_frame(4, |env| -> Result<bool, SdkError> {
+                    let holder = call_object(env, effect, &MOJANG.entity.effect_instance_effect)?;
+                    let kind = call_object(env, &holder, &MOJANG.entity.holder_value)?;
+
+                    Ok(call_bool(
+                        env,
+                        &kind,
+                        &MOJANG.entity.mob_effect_is_beneficial,
+                    )?)
+                })?;
+
+                if is_beneficial {
+                    beneficial += 1;
+                } else {
+                    harmful += 1;
+                }
+            }
+
+            let width = COLUMN_WIDTH * beneficial.max(harmful);
+            let height = if harmful > 0 {
+                HARMFUL_BOTTOM
+            } else {
+                BENEFICIAL_BOTTOM
+            };
+
+            Ok((width > 0).then_some([width, height]))
         })
     }
 
