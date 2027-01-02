@@ -316,6 +316,10 @@ fn run_mask_pass<'local>(
     let mut guard = MASK.lock();
 
     if guard.is_none() {
+        if astatine::lacks_gl(env, classes)? {
+            return Ok(Outcome::Return(base_result));
+        }
+
         let Some(created) = create_mask_target(env, classes) else {
             return Ok(Outcome::Return(base_result));
         };

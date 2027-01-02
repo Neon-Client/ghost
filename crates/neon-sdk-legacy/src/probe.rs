@@ -42,11 +42,6 @@ fn detect(
             &V1_7_10_CALAMUS,
             MappingFlavor::Calamus,
         ),
-        (
-            GameVersion::V1_7_10,
-            &V1_7_10_CALAMUS,
-            MappingFlavor::Calamus,
-        ),
         (GameVersion::V1_7_10, &V1_7_10_NOTCH, MappingFlavor::Notch),
     ] {
         if classes.has_static_method(env, &mappings.get_minecraft)?

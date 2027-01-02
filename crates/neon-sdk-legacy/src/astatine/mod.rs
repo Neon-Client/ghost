@@ -29,6 +29,20 @@ pub fn uses_astatine(env: &mut Env, classes: &GameClasses) -> Result<bool, JvmEr
     Ok(*USES_ASTATINE.get_or_init(|| active))
 }
 
+pub(crate) fn lacks_gl(env: &mut Env, classes: &GameClasses) -> Result<bool, JvmError> {
+    static LACKS_GL: OnceLock<bool> = OnceLock::new();
+
+    if let Some(&missing) = LACKS_GL.get() {
+        return Ok(missing);
+    }
+
+    let missing = uses_astatine(env, classes)?
+        && !(classes.exists(env, "yt.ren.astatine.compat.GLCompat")?
+            && classes.exists(env, "yt.ren.astatine.compat.TextureNames")?);
+
+    Ok(*LACKS_GL.get_or_init(|| missing))
+}
+
 pub fn astatine_presentation(info: GameInfo) -> Option<AstatinePresentation> {
     let mappings = mappings::select(info.version, info.mappings)?;
 

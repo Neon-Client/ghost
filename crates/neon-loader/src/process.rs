@@ -195,6 +195,8 @@ fn detect_label(args: &[String], titles: &[String]) -> String {
         "Lunar Client"
     } else if joined.contains("labymod") {
         "LabyMod"
+    } else if joined.contains("sapphire") {
+        "Sapphire Client"
     } else if joined.contains("fabric") || joined.contains("knotclient") {
         "Fabric"
     } else if joined.contains("neoforge") {
