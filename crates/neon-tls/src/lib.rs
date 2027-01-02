@@ -1,20 +1,59 @@
 #[cfg(windows)]
 pub use windows_sys::Win32::System::Threading::FLS_OUT_OF_INDEXES;
 #[cfg(windows)]
-pub use windows_tls::Local;
+pub use windows_tls::{Local, release};
 
 #[cfg(windows)]
 mod windows_tls {
     use core::{
         cell::{Cell, RefCell},
         ffi::c_void,
-        sync::atomic::{AtomicU32, Ordering},
+        ptr,
+        sync::atomic::{AtomicBool, AtomicPtr, AtomicU32, Ordering},
     };
 
     use windows_sys::Win32::{
         Foundation::{GetLastError, SetLastError},
         System::Threading::{FLS_OUT_OF_INDEXES, FlsAlloc, FlsFree, FlsGetValue, FlsSetValue},
     };
+
+    static ALLOCATED: [AtomicPtr<AtomicU32>; 64] = [const { AtomicPtr::new(ptr::null_mut()) }; 64];
+    static RELEASING: AtomicBool = AtomicBool::new(false);
+
+    fn remember(slot: &'static AtomicU32) {
+        let slot = ptr::from_ref(slot).cast_mut();
+
+        for entry in &ALLOCATED {
+            if entry
+                .compare_exchange(ptr::null_mut(), slot, Ordering::AcqRel, Ordering::Acquire)
+                .is_ok()
+            {
+                return;
+            }
+        }
+
+        std::process::abort();
+    }
+
+    pub fn release() {
+        RELEASING.store(true, Ordering::Release);
+
+        for entry in &ALLOCATED {
+            let slot = entry.swap(ptr::null_mut(), Ordering::AcqRel);
+
+            if slot.is_null() {
+                continue;
+            }
+
+            let index = unsafe { &*slot }.swap(FLS_OUT_OF_INDEXES, Ordering::AcqRel);
+
+            if index != FLS_OUT_OF_INDEXES {
+                unsafe { FlsFree(index) };
+            }
+        }
+
+        RELEASING.store(false, Ordering::Release);
+    }
 
     pub struct Local<T: 'static> {
         slot: &'static AtomicU32,
@@ -45,7 +84,10 @@ mod windows_tls {
                 Ordering::AcqRel,
                 Ordering::Acquire,
             ) {
-                Ok(_) => index,
+                Ok(_) => {
+                    remember(self.slot);
+                    index
+                }
 
                 Err(winner) => {
                     unsafe { FlsFree(index) };
@@ -116,7 +158,7 @@ mod windows_tls {
     }
 
     unsafe extern "system" fn destroy<T>(value: *const c_void) {
-        if !value.is_null() {
+        if !value.is_null() && !RELEASING.load(Ordering::Acquire) {
             drop(unsafe { Box::from_raw(value.cast_mut().cast::<T>()) });
         }
     }

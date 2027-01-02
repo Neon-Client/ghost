@@ -8,8 +8,8 @@ The menu opens with **Right Shift** by default.
 
 | Minecraft | Vanilla | Forge | NeoForge | Fabric | Renderer |
 | --- | :---: | :---: | :---: | :---: | --- |
-| 1.7.10 | ✅ | ✅ | - | - | OpenGL |
-| 1.8.9 | ✅ | ✅ | - | ✅ | OpenGL, or Vulkan with Polydium |
+| 1.7.10 | ✅ | ✅ | - | ✅ | OpenGL, or Vulkan with Astatine (Sapphire Client) |
+| 1.8.9 | ✅ | ✅ | - | ✅ | OpenGL, or Vulkan with Polydium or Astatine (Sapphire Client) |
 | 26.2 | ✅ | ✅ | ✅ | ✅ | OpenGL, Vulkan |
 | 26.3 | ✅ | ✅ | ✅ | ✅ | OpenGL, Vulkan |
 | 26.4, 26.4.1 | ✅ | ✅ | ✅ | ✅ | OpenGL, Vulkan |

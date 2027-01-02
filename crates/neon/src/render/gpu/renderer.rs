@@ -1,11 +1,12 @@
 use neon_render::{
-    ColorAttachment, Device, RenderPassDescriptor, external::ExternalRenderTargetDescriptor,
+    ColorAttachment, Device, RenderPassDescriptor, TextureFormat,
+    external::ExternalRenderTargetDescriptor,
 };
 use neon_ui::Event;
 
 use crate::render::{
     RenderError,
-    gpu::{FORMAT, Surface},
+    gpu::Surface,
     overlay::Overlay,
     world::{HighlightRenderer, World, WorldRenderer},
 };
@@ -19,10 +20,10 @@ pub struct Renderer {
 }
 
 impl Renderer {
-    pub fn new(device: Device) -> Result<Self, RenderError> {
+    pub fn new(device: Device, format: TextureFormat) -> Result<Self, RenderError> {
         Ok(Self {
-            highlight: HighlightRenderer::new(&device, FORMAT)?,
-            world: WorldRenderer::new(&device, FORMAT)?,
+            highlight: HighlightRenderer::new(&device, format)?,
+            world: WorldRenderer::new(&device, format)?,
             hud: Overlay::new(&device)?,
             overlay: Overlay::new(&device)?,
             device,
@@ -59,7 +60,7 @@ impl Renderer {
             .wrap_external_render_target(&ExternalRenderTargetDescriptor {
                 initial_layout: surface.layout,
                 final_layout: surface.layout,
-                ..ExternalRenderTargetDescriptor::new(surface.target, width, height, FORMAT)
+                ..ExternalRenderTargetDescriptor::new(surface.target, width, height, surface.format)
             })?;
         let mut encoder = self.device.create_command_encoder()?;
 
@@ -76,7 +77,7 @@ impl Renderer {
                                 mask.target,
                                 mask_w,
                                 mask_h,
-                                FORMAT,
+                                mask.format,
                             )
                         })?;
 
@@ -135,7 +136,7 @@ impl Renderer {
         let target = device.wrap_external_render_target(&ExternalRenderTargetDescriptor {
             initial_layout: surface.layout,
             final_layout: surface.layout,
-            ..ExternalRenderTargetDescriptor::new(surface.target, width, height, FORMAT)
+            ..ExternalRenderTargetDescriptor::new(surface.target, width, height, surface.format)
         })?;
         let mut encoder = device.create_command_encoder()?;
 

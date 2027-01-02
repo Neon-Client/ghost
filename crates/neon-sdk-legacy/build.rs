@@ -1550,6 +1550,21 @@ const COMMON_MEMBERS: &[(&str, &str, Wanted)] = &[
         Wanted::Method("setFramebufferColor"),
     ),
     (
+        "framebuffer_render",
+        "net/minecraft/client/shader/Framebuffer",
+        Wanted::Method("framebufferRender"),
+    ),
+    (
+        "get_framebuffer",
+        "net/minecraft/client/Minecraft",
+        Wanted::Method("getFramebuffer"),
+    ),
+    (
+        "framebuffer_object",
+        "net/minecraft/client/shader/Framebuffer",
+        Wanted::Field("framebufferObject", "I"),
+    ),
+    (
         "framebuffer_clear",
         "net/minecraft/client/shader/Framebuffer",
         Wanted::Method("framebufferClear"),
@@ -2034,6 +2049,7 @@ const OPTIONAL_1_8_9: &[(&str, Option<(&str, Wanted)>)] = &[
             Wanted::Method("isCurrentViewEntity"),
         )),
     ),
+    ("update_fov_modifier", None),
     (
         "get_player_info_map",
         Some((
@@ -2115,6 +2131,13 @@ const OPTIONAL_1_8_9: &[(&str, Option<(&str, Wanted)>)] = &[
         Some(("net/minecraft/util/BlockPos", Wanted::Ctor("(DDD)V"))),
     ),
     (
+        "gl_clear_color",
+        Some((
+            "net/minecraft/client/renderer/GlStateManager",
+            Wanted::Method("clearColor"),
+        )),
+    ),
+    (
         "get_render_item",
         Some((
             "net/minecraft/client/Minecraft",
@@ -2139,6 +2162,13 @@ const OPTIONAL_1_8_9: &[(&str, Option<(&str, Wanted)>)] = &[
 
 const OPTIONAL_1_7_10: &[(&str, Option<(&str, Wanted)>)] = &[
     ("is_current_view_entity", None),
+    (
+        "update_fov_modifier",
+        Some((
+            "net/minecraft/client/renderer/EntityRenderer",
+            Wanted::Method("updateFovModifierHand"),
+        )),
+    ),
     ("get_player_info_map", None),
     ("get_game_profile", None),
     (
@@ -2198,6 +2228,7 @@ const OPTIONAL_1_7_10: &[(&str, Option<(&str, Wanted)>)] = &[
     ("jump_upwards_motion", None),
     ("get_block_state", None),
     ("new_block_pos", None),
+    ("gl_clear_color", None),
     ("get_render_item", None),
     (
         "item_renderer",
@@ -2351,6 +2382,7 @@ fn main() {
                 ("NOTCH", Naming::Notch),
                 ("SRG", Naming::Srg),
                 ("MCP", Naming::Mcp),
+                ("CALAMUS", Naming::Calamus),
             ],
             members: MEMBERS_1_7_10,
             optional_members: OPTIONAL_1_7_10,

@@ -52,6 +52,7 @@ pub(super) fn surface(
         let image = long(env, &texture, &mappings.vulkan_image)?;
         let image_view = long(env, view, &mappings.vulkan_view_handle)?;
         Ok(Surface {
+            format: crate::render::gpu::FORMAT,
             extent: view_extent(env, view)?,
             target: ExternalRenderTarget::Vulkan {
                 image: VkImage(non_zero(image, "VkImage")?),

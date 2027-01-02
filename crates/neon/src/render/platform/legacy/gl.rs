@@ -36,6 +36,7 @@ pub(super) fn mask_surface(_env: &mut Env) -> Result<Option<Surface>, RenderErro
     };
 
     Ok(Some(Surface {
+        format: crate::render::gpu::FORMAT,
         target: ExternalRenderTarget::OpenGlTexture { texture },
         extent,
         layout: ExternalLayout::General,
@@ -246,6 +247,7 @@ fn surface(env: &mut Env, framebuffer: u32) -> Result<Surface, RenderError> {
     let height = display(env, "getHeight")?;
 
     Ok(Surface {
+        format: crate::render::gpu::FORMAT,
         target: ExternalRenderTarget::OpenGl { framebuffer },
         extent: [width, height],
         layout: ExternalLayout::General,

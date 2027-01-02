@@ -13,10 +13,7 @@ use neon_sdk::{
 };
 use parking_lot::RwLock;
 
-use crate::mappings::{
-    Mappings, V1_7_10_MCP, V1_7_10_NOTCH, V1_7_10_SRG, V1_8_9_CALAMUS, V1_8_9_MCP, V1_8_9_NOTCH,
-    V1_8_9_SRG,
-};
+use crate::mappings::Mappings;
 
 mod block;
 mod chat;
@@ -44,16 +41,7 @@ impl LegacyBackend {
         flavor: MappingFlavor,
         loader: Loader,
     ) -> Option<Self> {
-        let mappings = match (version, flavor) {
-            (GameVersion::V1_8_9, MappingFlavor::Notch) => &V1_8_9_NOTCH,
-            (GameVersion::V1_8_9, MappingFlavor::Srg) => &V1_8_9_SRG,
-            (GameVersion::V1_8_9, MappingFlavor::Mcp) => &V1_8_9_MCP,
-            (GameVersion::V1_8_9, MappingFlavor::Calamus) => &V1_8_9_CALAMUS,
-            (GameVersion::V1_7_10, MappingFlavor::Notch) => &V1_7_10_NOTCH,
-            (GameVersion::V1_7_10, MappingFlavor::Srg) => &V1_7_10_SRG,
-            (GameVersion::V1_7_10, MappingFlavor::Mcp) => &V1_7_10_MCP,
-            _ => return None,
-        };
+        let mappings = crate::mappings::select(version, flavor)?;
 
         Some(Self {
             classes,

@@ -1,7 +1,10 @@
 use std::{
     ffi::c_void,
     num::NonZeroU32,
-    sync::atomic::{AtomicBool, AtomicU32, Ordering},
+    sync::{
+        OnceLock,
+        atomic::{AtomicBool, AtomicU32, Ordering},
+    },
 };
 
 use glow::HasContext;
@@ -12,7 +15,7 @@ use neon_jvm::{
 use neon_sdk::{SdkError, entity_highlight, has_entity_highlights, mark_legacy_mask_texture};
 use parking_lot::Mutex;
 
-use crate::{argentum, badlion, labymod, mappings::Mappings, polydium};
+use crate::{argentum, astatine, badlion, labymod, mappings::Mappings, polydium};
 
 const LEGACY_GET_ADDRESS: Member = Member::new(
     "org.lwjgl.opengl.GLContext",
@@ -105,18 +108,24 @@ struct MaskTarget {
     texture_location: Option<glow::UniformLocation>,
     textured_location: Option<glow::UniformLocation>,
     extent: [u32; 2],
+    fixed_size: bool,
 }
 
 static INSTALLED: AtomicBool = AtomicBool::new(false);
 static IN_MASK_PASS: AtomicBool = AtomicBool::new(false);
 static CURRENT_HIGHLIGHT: AtomicU32 = AtomicU32::new(0);
 static MASK: Mutex<Option<RenderThreadOnly<MaskTarget>>> = Mutex::new(None);
+static GAME_CLEAR_COLOR: OnceLock<Option<&'static Member>> = OnceLock::new();
 
 pub(crate) fn release_render_resources() {
     if let Some(RenderThreadOnly(mask)) = MASK.lock().take() {
         unsafe {
             mask.gl.delete_framebuffer(mask.target.fbo);
-            mask.gl.delete_texture(mask.target.texture);
+
+            if !mask.fixed_size {
+                mask.gl.delete_texture(mask.target.texture);
+            }
+
             mask.gl.delete_program(mask.program);
 
             if let Some(flatten) = mask.flatten {
@@ -142,6 +151,8 @@ pub(crate) fn install(
     argentum::render_highlighted_entities_immediately(env, classes, &mappings.get_entity_id)?;
     argentum::keep_highlighted_entities_visible(env, classes, &mappings.get_entity_id)?;
     labymod::keep_highlighted_entities_visible(env, classes, &mappings.get_entity_id)?;
+
+    let _ = GAME_CLEAR_COLOR.set(mappings.gl_clear_color.as_ref());
 
     for target in mappings.mask_hooks {
         install_mask_hook(env, classes, target, &mappings.get_entity_id)?;
@@ -325,6 +336,10 @@ fn run_mask_pass<'local>(
     let mut guard = MASK.lock();
 
     if guard.is_none() {
+        if astatine::lacks_gl(env, classes)? {
+            return Ok(Outcome::Return(base_result));
+        }
+
         let Some(created) = create_mask_target(env, classes) else {
             return Ok(Outcome::Return(base_result));
         };
@@ -366,13 +381,13 @@ fn run_mask_pass<'local>(
     if first_this_frame {
         badlion::keep_entity_boost_disabled(env, classes);
         mask.bind_framebuffer(env, classes, Some(mask.target.fbo))?;
-        mask.clear();
+        mask.clear(env, classes);
     }
 
     match &mask.flatten {
         Some(flatten) => {
             mask.bind_framebuffer(env, classes, Some(flatten.coverage.fbo))?;
-            mask.clear();
+            mask.clear(env, classes);
         }
 
         None => mask.bind_framebuffer(env, classes, Some(mask.target.fbo))?,
@@ -425,6 +440,10 @@ impl MaskTarget {
             return Ok(());
         }
 
+        if self.fixed_size {
+            return self.rebuild(env, classes, extent);
+        }
+
         let previous = unsafe { self.gl.get_parameter_i32(glow::TEXTURE_BINDING_2D) };
 
         for texture in [
@@ -451,6 +470,39 @@ impl MaskTarget {
         self.extent = extent;
 
         Ok(())
+    }
+
+    fn rebuild(
+        &mut self,
+        env: &mut Env,
+        classes: &GameClasses,
+        extent: [u32; 2],
+    ) -> Result<(), JvmError> {
+        let gl = &self.gl;
+        let previous_fbo = unsafe { gl.get_parameter_i32(glow::DRAW_FRAMEBUFFER_BINDING) };
+        let previous_texture = unsafe { gl.get_parameter_i32(glow::TEXTURE_BINDING_2D) };
+
+        unsafe { gl.delete_framebuffer(self.target.fbo) };
+
+        if let Some(target) = create_color_target(env, classes, gl, self.route, extent) {
+            self.target = target;
+            self.extent = extent;
+        }
+
+        bind_framebuffer(
+            env,
+            classes,
+            gl,
+            self.route,
+            NonZeroU32::new(previous_fbo.max(0) as u32).map(glow::NativeFramebuffer),
+        )?;
+        bind_texture(
+            env,
+            classes,
+            gl,
+            self.route,
+            NonZeroU32::new(previous_texture.max(0) as u32).map(glow::NativeTexture),
+        )
     }
 
     fn save_state(&self) -> SavedState {
@@ -490,7 +542,19 @@ impl MaskTarget {
         self.bind_framebuffer(env, classes, saved.fbo)
     }
 
-    fn clear(&self) {
+    fn clear(&self, env: &mut Env, classes: &GameClasses) {
+        if self.fixed_size
+            && let Some(clear_color) = GAME_CLEAR_COLOR.get().copied().flatten()
+        {
+            let transparent = [JValue::Float(0.0); 4];
+
+            if classes.call_static(env, clear_color, &transparent).is_ok() {
+                unsafe { self.gl.clear(glow::COLOR_BUFFER_BIT) };
+            }
+
+            return;
+        }
+
         let mut previous = [0.0f32; 4];
 
         unsafe {
@@ -696,6 +760,7 @@ fn create_color_target(
     classes: &GameClasses,
     gl: &glow::Context,
     route: StateRoute,
+    extent: [u32; 2],
 ) -> Option<ColorTarget> {
     let (texture, fbo) = match route {
         StateRoute::Direct => unsafe { (gl.create_texture().ok()?, gl.create_framebuffer().ok()?) },
@@ -720,7 +785,7 @@ fn create_color_target(
         }
     }
 
-    allocate_texture(env, classes, gl, route, [1, 1]).ok()?;
+    allocate_texture(env, classes, gl, route, extent).ok()?;
     bind_framebuffer(env, classes, gl, route, Some(fbo)).ok()?;
 
     match route {
@@ -756,7 +821,7 @@ fn create_flatten(
 ) -> Option<Flatten> {
     const FULLSCREEN_TRIANGLE: [f32; 6] = [-1.0, -1.0, 3.0, -1.0, -1.0, 3.0];
 
-    let coverage = create_color_target(env, classes, gl, route)?;
+    let coverage = create_color_target(env, classes, gl, route, [1, 1])?;
     let program = compile_program(
         gl,
         FLATTEN_VERTEX_SHADER,
@@ -813,11 +878,14 @@ fn create_flatten(
 
 fn create_mask_target(env: &mut Env, classes: &GameClasses) -> Option<MaskTarget> {
     let provider = modern_function_provider(env, classes);
-    let uses_vulkan = polydium::uses_vulkan(env, classes).ok()?;
+    let uses_astatine = astatine::uses_astatine(env, classes).ok()?;
+    let uses_vulkan = !uses_astatine && polydium::uses_vulkan(env, classes).ok()?;
 
     let gl = unsafe {
         glow::Context::from_loader_function(|name| {
-            if uses_vulkan {
+            if uses_astatine {
+                astatine::proc_address(name)
+            } else if uses_vulkan {
                 polydium::proc_address(name)
             } else {
                 resolve_proc(env, classes, provider.as_ref(), name)
@@ -834,7 +902,7 @@ fn create_mask_target(env: &mut Env, classes: &GameClasses) -> Option<MaskTarget
     let previous_fbo = unsafe { gl.get_parameter_i32(glow::DRAW_FRAMEBUFFER_BINDING) };
     let previous_texture = unsafe { gl.get_parameter_i32(glow::TEXTURE_BINDING_2D) };
 
-    let target = create_color_target(env, classes, &gl, route)?;
+    let target = create_color_target(env, classes, &gl, route, [1, 1])?;
     let flatten = match route {
         StateRoute::Direct => None,
         StateRoute::LabyMod => Some(create_flatten(env, classes, &gl, route)?),
@@ -872,6 +940,7 @@ fn create_mask_target(env: &mut Env, classes: &GameClasses) -> Option<MaskTarget
         texture_location,
         textured_location,
         extent: [1, 1],
+        fixed_size: uses_astatine,
     })
 }
 

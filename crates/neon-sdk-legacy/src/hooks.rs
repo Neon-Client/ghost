@@ -7,6 +7,7 @@ use jni::{Env, JValue, objects::JObject};
 use neon_jvm::{
     DetourError, GameClasses, Member, Outcome, Value, call_bool, call_method, field_bool,
     field_double, field_float, field_int, field_object, set_field_bool, set_field_float,
+    set_field_object,
 };
 use neon_sdk::{
     BlockState, FreecamInput, Rotation, ScreenKind, SdkError, SilentRotation,
@@ -201,6 +202,40 @@ pub(crate) fn install_freecam_hooks(
                 Outcome::Proceed
             })
         })?;
+    }
+
+    if let Some(member) = &mappings.update_fov_modifier {
+        neon_jvm::hook_guarded(
+            env,
+            classes,
+            member,
+            freecam_active,
+            move |env, invocation| {
+                if !freecam_active() {
+                    return Ok(Outcome::Proceed);
+                }
+
+                let backend = neon_sdk::backend()?;
+                let classes = backend.classes();
+                let minecraft = classes.call_static_object(env, &mappings.get_minecraft, &[])?;
+                let player = field_object(env, &minecraft, &mappings.the_player)?;
+
+                if player.is_null() {
+                    return Ok(Outcome::Cancel);
+                }
+
+                let viewer = field_object(env, &minecraft, &mappings.view_entity_field)?;
+
+                set_field_object(env, &minecraft, &mappings.view_entity_field, &player)?;
+
+                let result = invocation.call_original(env);
+
+                set_field_object(env, &minecraft, &mappings.view_entity_field, &viewer)?;
+                result?;
+
+                Ok(Outcome::Cancel)
+            },
+        )?;
     }
 
     Ok(())
