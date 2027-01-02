@@ -1,4 +1,7 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{
+    OnceLock,
+    atomic::{AtomicBool, Ordering},
+};
 
 use jni::{
     Env, JValue,
@@ -88,6 +91,13 @@ pub(super) fn press(
         "putMouseEvent",
         "(BZJ)V",
     );
+    const PUT_EVENT_WITH_WHEEL: Member = Member::new(
+        "pl.tomgirl.pylon.window.MouseSdl",
+        "putMouseEvent",
+        "(BZIJ)V",
+    );
+
+    static TAKES_WHEEL: OnceLock<bool> = OnceLock::new();
 
     HAS_SYNTHETIC_CLICKS.store(true, Ordering::Relaxed);
 
@@ -95,16 +105,39 @@ pub(super) fn press(
         let mouse = mouse(env, classes)?;
         let timestamp = timestamp(env, classes)?;
 
-        call_method(
-            env,
-            &mouse,
-            &PUT_EVENT,
-            &[
-                JValue::Byte(button_index(button) as i8),
-                JValue::Bool(down),
-                JValue::Long(timestamp),
-            ],
-        )?;
+        let index = JValue::Byte(button_index(button) as i8);
+        let plain = [index, JValue::Bool(down), JValue::Long(timestamp)];
+        let with_wheel = [
+            index,
+            JValue::Bool(down),
+            JValue::Int(0),
+            JValue::Long(timestamp),
+        ];
+
+        match TAKES_WHEEL.get() {
+            Some(true) => {
+                call_method(env, &mouse, &PUT_EVENT_WITH_WHEEL, &with_wheel)?;
+            }
+
+            Some(false) => {
+                call_method(env, &mouse, &PUT_EVENT, &plain)?;
+            }
+
+            None => match call_method(env, &mouse, &PUT_EVENT, &plain) {
+                Ok(_) => {
+                    let _ = TAKES_WHEEL.set(false);
+                }
+
+                Err(JvmError::MethodNotFound { .. }) => {
+                    call_method(env, &mouse, &PUT_EVENT_WITH_WHEEL, &with_wheel)?;
+
+                    let _ = TAKES_WHEEL.set(true);
+                }
+
+                Err(error) => return Err(error.into()),
+            },
+        }
+
         button_states(env, &mouse)?.set_region(env, button_index(button), &[down])?;
 
         Ok(())

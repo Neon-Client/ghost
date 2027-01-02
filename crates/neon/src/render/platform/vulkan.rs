@@ -26,6 +26,10 @@ pub(super) fn record_into(env: &mut Env, commands: &JObject) -> Result<(), Rende
     Ok(())
 }
 
+pub(super) fn record_into_handle(commands: NonNull<c_void>) {
+    COMMANDS.store(commands.as_ptr(), Ordering::SeqCst);
+}
+
 pub(super) fn borrowed_submission() -> Submission {
     let last = Cell::new(NonNull::dangling());
 

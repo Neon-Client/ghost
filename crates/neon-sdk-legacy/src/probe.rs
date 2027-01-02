@@ -3,7 +3,8 @@ use neon_jvm::{GameClasses, JvmError};
 use neon_sdk::{GameVersion, Loader, MappingFlavor};
 
 use crate::mappings::{
-    V1_7_10_MCP, V1_7_10_NOTCH, V1_7_10_SRG, V1_8_9_CALAMUS, V1_8_9_MCP, V1_8_9_NOTCH, V1_8_9_SRG,
+    V1_7_10_CALAMUS, V1_7_10_MCP, V1_7_10_NOTCH, V1_7_10_SRG, V1_8_9_CALAMUS, V1_8_9_MCP,
+    V1_8_9_NOTCH, V1_8_9_SRG,
 };
 
 pub fn probe(
@@ -36,6 +37,11 @@ fn detect(
         (GameVersion::V1_8_9, &V1_8_9_NOTCH, MappingFlavor::Notch),
         (GameVersion::V1_7_10, &V1_7_10_SRG, MappingFlavor::Srg),
         (GameVersion::V1_7_10, &V1_7_10_MCP, MappingFlavor::Mcp),
+        (
+            GameVersion::V1_7_10,
+            &V1_7_10_CALAMUS,
+            MappingFlavor::Calamus,
+        ),
         (GameVersion::V1_7_10, &V1_7_10_NOTCH, MappingFlavor::Notch),
     ] {
         if classes.has_static_method(env, &mappings.get_minecraft)?

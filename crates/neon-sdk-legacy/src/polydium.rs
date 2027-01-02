@@ -4,11 +4,11 @@ use jni::{Env, JValue, objects::JValueOwned};
 use neon_jvm::{GameClasses, JvmError, Member, get_running_vm};
 use neon_sdk::SdkError;
 
-trait IntoJava {
+pub(crate) trait IntoJava {
     fn into_java(self) -> JValue<'static>;
 }
 
-trait FromJava: Default {
+pub(crate) trait FromJava: Default {
     fn from_java(value: JValueOwned) -> Result<Self, jni::errors::Error>;
 }
 
@@ -54,6 +54,12 @@ impl FromJava for i32 {
     }
 }
 
+impl FromJava for f32 {
+    fn from_java(value: JValueOwned) -> Result<Self, jni::errors::Error> {
+        value.f()
+    }
+}
+
 impl FromJava for usize {
     fn from_java(value: JValueOwned) -> Result<Self, jni::errors::Error> {
         value.j().map(|address| address as usize)
@@ -81,6 +87,8 @@ macro_rules! java_functions {
         }
     };
 }
+
+pub(crate) use java_functions;
 
 java_functions! {
     "org.lwjgl.opengl.GL11" "nglGetString" "(I)J" => glGetString(name: u32) -> usize;
@@ -134,7 +142,7 @@ pub fn uses_vulkan(env: &mut Env, classes: &GameClasses) -> Result<bool, JvmErro
     Ok(*USES_VULKAN.get_or_init(|| active))
 }
 
-fn call<T: FromJava>(member: &Member, arguments: &[JValue]) -> T {
+pub(crate) fn call<T: FromJava>(member: &Member, arguments: &[JValue]) -> T {
     let call = || -> Result<T, SdkError> {
         get_running_vm()?.attach_current_thread_for_scope(|env| {
             let value = neon_sdk::backend()?
