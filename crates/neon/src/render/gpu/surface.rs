@@ -9,6 +9,7 @@ pub const FORMAT: TextureFormat = TextureFormat::Rgba8Unorm;
 pub struct Surface {
     pub target: ExternalRenderTarget,
     pub extent: [u32; 2],
+    pub format: TextureFormat,
     pub layout: ExternalLayout,
     pub orientation: Orientation,
 }

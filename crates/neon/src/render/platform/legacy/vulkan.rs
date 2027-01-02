@@ -155,6 +155,7 @@ fn surface(env: &mut Env, texture: &JObject) -> Result<Surface, RenderError> {
     begin_recording(env, texture)?;
 
     Ok(Surface {
+        format: crate::render::gpu::FORMAT,
         target: ExternalRenderTarget::Vulkan {
             image: VkImage(non_zero(image, "VkImage")?),
             view: VkImageView(non_zero(view, "VkImageView")?),

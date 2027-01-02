@@ -1,4 +1,5 @@
 mod argentum;
+mod astatine;
 mod backend;
 mod badlion;
 mod camera;
@@ -14,6 +15,7 @@ mod polydium;
 mod probe;
 mod reach;
 
+pub use astatine::{AstatinePresentation, astatine_presentation, uses_astatine};
 pub use backend::LegacyBackend;
 pub use polydium::uses_vulkan;
 pub use probe::probe;

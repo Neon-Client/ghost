@@ -82,7 +82,7 @@ impl Overlay {
             return Ok(false);
         }
 
-        self.renderer.ensure_format(device, FORMAT)?;
+        self.renderer.ensure_format(device, surface.format)?;
         self.renderer
             .upload_glyphs(device, self.context.glyph_store())?;
         self.renderer.prepare(
@@ -116,7 +116,7 @@ impl Overlay {
             return Ok(false);
         }
 
-        self.renderer.ensure_format(device, FORMAT)?;
+        self.renderer.ensure_format(device, surface.format)?;
         self.renderer
             .upload_glyphs(device, self.context.glyph_store())?;
         self.renderer.prepare(

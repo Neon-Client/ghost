@@ -4,7 +4,6 @@ use std::{
 };
 
 use jni::Env;
-use neon_render::GraphicsApi;
 use parking_lot::Mutex;
 
 use crate::{
@@ -26,6 +25,10 @@ static READY: AtomicBool = AtomicBool::new(false);
 
 pub(crate) fn activate() {
     READY.store(true, Ordering::SeqCst);
+}
+
+pub(super) fn is_active() -> bool {
+    READY.load(Ordering::SeqCst)
 }
 
 struct RenderThreadOnly<T>(T);
@@ -139,7 +142,7 @@ fn try_draw_world(
         None
     };
 
-    with_renderer(env, surface.target.api(), |renderer| {
+    with_renderer(env, surface, |renderer| {
         FRAME_RECORDED.store(true, Ordering::SeqCst);
         renderer.render_world(surface, mask, &world)
     })
@@ -150,9 +153,7 @@ fn try_draw_hud(env: &mut Env, surface: Surface) -> Result<(), RenderError> {
         return Ok(());
     }
 
-    with_renderer(env, surface.target.api(), |renderer| {
-        renderer.render_hud(surface)
-    })?;
+    with_renderer(env, surface, |renderer| renderer.render_hud(surface))?;
 
     neon_sdk::render_hud_items(env)?;
 
@@ -195,14 +196,14 @@ fn try_draw_overlay(
         Vec::new()
     };
 
-    with_renderer(env, surface.target.api(), |renderer| {
+    with_renderer(env, surface, |renderer| {
         renderer.render_overlay(surface, events)
     })
 }
 
 fn with_renderer<T>(
     env: &mut Env,
-    api: GraphicsApi,
+    surface: Surface,
     render: impl FnOnce(&mut Renderer) -> Result<T, RenderError>,
 ) -> Result<T, RenderError> {
     let mut renderer = RENDERER.lock();
@@ -211,7 +212,8 @@ fn with_renderer<T>(
         Some(renderer) => &mut renderer.0,
 
         None => {
-            let created = Renderer::new(platform::create_device(env, api)?)?;
+            let device = platform::create_device(env, surface.target.api())?;
+            let created = Renderer::new(device, surface.format)?;
             &mut renderer.insert(RenderThreadOnly(created)).0
         }
     };

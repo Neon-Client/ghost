@@ -1,6 +1,21 @@
 use neon_jvm::Member;
+use neon_sdk::{GameVersion, MappingFlavor};
 
 include!(concat!(env!("OUT_DIR"), "/mappings.rs"));
+
+pub(crate) fn select(version: GameVersion, flavor: MappingFlavor) -> Option<&'static Mappings> {
+    Some(match (version, flavor) {
+        (GameVersion::V1_8_9, MappingFlavor::Notch) => &V1_8_9_NOTCH,
+        (GameVersion::V1_8_9, MappingFlavor::Srg) => &V1_8_9_SRG,
+        (GameVersion::V1_8_9, MappingFlavor::Mcp) => &V1_8_9_MCP,
+        (GameVersion::V1_8_9, MappingFlavor::Calamus) => &V1_8_9_CALAMUS,
+        (GameVersion::V1_7_10, MappingFlavor::Notch) => &V1_7_10_NOTCH,
+        (GameVersion::V1_7_10, MappingFlavor::Srg) => &V1_7_10_SRG,
+        (GameVersion::V1_7_10, MappingFlavor::Mcp) => &V1_7_10_MCP,
+        (GameVersion::V1_7_10, MappingFlavor::Calamus) => &V1_7_10_CALAMUS,
+        _ => return None,
+    })
+}
 
 pub(crate) struct Mappings {
     pub(crate) chat_screen_class: &'static str,
@@ -303,6 +318,7 @@ pub(crate) struct Mappings {
     pub(crate) input_sneak: Member,
     pub(crate) view_entity_field: Member,
     pub(crate) is_current_view_entity: Option<Member>,
+    pub(crate) update_fov_modifier: Option<Member>,
     pub(crate) potion_get_effects: Member,
     pub(crate) potion_effect_id: Member,
     pub(crate) potion_effect_amplifier: Member,
@@ -341,6 +357,7 @@ pub(crate) struct Mappings {
     pub(crate) jump_upwards_motion: Option<Member>,
     pub(crate) get_block_state: Option<Member>,
     pub(crate) new_block_pos: Option<Member>,
+    pub(crate) gl_clear_color: Option<Member>,
     pub(crate) get_render_item: Option<Member>,
     pub(crate) item_renderer: Option<Member>,
     pub(crate) font_renderer: Option<Member>,
@@ -375,6 +392,9 @@ pub(crate) struct Mappings {
     pub(crate) new_framebuffer: Member,
     pub(crate) framebuffer_bind: Member,
     pub(crate) framebuffer_color: Member,
+    pub(crate) framebuffer_render: Member,
+    pub(crate) get_framebuffer: Member,
+    pub(crate) framebuffer_object: Member,
     pub(crate) framebuffer_clear: Member,
     pub(crate) framebuffer_delete: Member,
     pub(crate) framebuffer_enabled: Member,

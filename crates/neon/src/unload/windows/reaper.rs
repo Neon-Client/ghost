@@ -399,11 +399,15 @@ unsafe fn start(
 
     report.status = UnloadStatus::WorkerWaitFailed;
 
+    if image.is_none() {
+        neon_tls::release();
+    }
+
     unsafe {
         context.write(Context {
             state: crate::ALLOCATOR.state(),
             thread,
-            cleanup: neon_mapping::runtime::detach as *const () as usize,
+            cleanup: cleanup as *const () as usize,
             module,
             image_size: image.map_or(0, |image| image.size),
             function_table: image.map_or(0, |image| image.function_table),
@@ -478,4 +482,9 @@ fn resolve(symbol: &'static CStr) -> Result<usize, UnloadError> {
             symbol,
             source: io::Error::last_os_error(),
         })
+}
+
+extern "system" fn cleanup() -> i32 {
+    neon_tls::release();
+    neon_mapping::runtime::detach()
 }

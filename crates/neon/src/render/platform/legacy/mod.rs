@@ -1,3 +1,4 @@
+mod astatine;
 mod gl;
 mod vulkan;
 
@@ -7,7 +8,6 @@ pub(super) use gl::{create_device as create_opengl_device, release_libraries};
 use jni::{Env, objects::JString};
 use neon_jvm::{GameClasses, Member, Outcome, Value};
 use neon_sdk::{GameMethod, backend};
-pub(super) use vulkan::create_device as create_vulkan_device;
 
 use crate::render::{self, RenderError, gpu::Surface};
 
@@ -15,9 +15,35 @@ neon_tls::local! {
     static HAND_STARTED: Cell<bool> = const { Cell::new(false) };
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Renderer {
+    OpenGl,
+    Polydium,
+    Astatine,
+}
+
+pub(super) fn create_vulkan_device(env: &mut Env) -> Result<neon_render::Device, RenderError> {
+    match renderer(env)? {
+        Renderer::Astatine => astatine::create_device(env),
+        Renderer::OpenGl | Renderer::Polydium => vulkan::create_device(env),
+    }
+}
+
 pub(super) fn install(env: &mut Env) -> Result<(), RenderError> {
-    neon_sdk::hook(env, GameMethod::Frame, |env, invocation| {
-        if render::draw_overlay(env, screen).is_break() {
+    let drawn_before_present = renderer(env)? == Renderer::Astatine;
+
+    if drawn_before_present {
+        astatine::install(env)?;
+    }
+
+    neon_sdk::hook(env, GameMethod::Frame, move |env, invocation| {
+        let skip = if drawn_before_present {
+            !render::is_active()
+        } else {
+            render::draw_overlay(env, screen).is_break()
+        };
+
+        if skip {
             return Ok(Outcome::Proceed);
         }
 
@@ -59,41 +85,47 @@ pub(super) fn install(env: &mut Env) -> Result<(), RenderError> {
 }
 
 pub(super) fn wait_idle(env: &mut Env) -> Result<(), RenderError> {
-    if uses_vulkan(env)? {
-        vulkan::wait_idle(env)?;
+    match renderer(env)? {
+        Renderer::OpenGl => Ok(()),
+        Renderer::Polydium => vulkan::wait_idle(env),
+        Renderer::Astatine => astatine::wait_idle(env),
     }
-
-    Ok(())
 }
 
 fn screen(env: &mut Env) -> Result<Surface, RenderError> {
-    if uses_vulkan(env)? {
-        vulkan::screen(env)
-    } else {
-        gl::screen(env)
+    match renderer(env)? {
+        Renderer::OpenGl => gl::screen(env),
+        Renderer::Polydium => vulkan::screen(env),
+        Renderer::Astatine => astatine::screen(env),
     }
 }
 
 fn bound_framebuffer(env: &mut Env) -> Result<Surface, RenderError> {
-    if uses_vulkan(env)? {
-        vulkan::bound_framebuffer(env)
-    } else {
-        gl::bound_framebuffer(env)
+    match renderer(env)? {
+        Renderer::OpenGl => gl::bound_framebuffer(env),
+        Renderer::Polydium => vulkan::bound_framebuffer(env),
+        Renderer::Astatine => astatine::screen(env),
     }
 }
 
 fn mask_surface(env: &mut Env) -> Result<Option<Surface>, RenderError> {
-    if uses_vulkan(env)? {
-        vulkan::mask_surface(env)
-    } else {
-        gl::mask_surface(env)
+    match renderer(env)? {
+        Renderer::OpenGl => gl::mask_surface(env),
+        Renderer::Polydium => vulkan::mask_surface(env),
+        Renderer::Astatine => astatine::mask_surface(env),
     }
 }
 
-fn uses_vulkan(env: &mut Env) -> Result<bool, RenderError> {
+fn renderer(env: &mut Env) -> Result<Renderer, RenderError> {
     let classes = classes()?;
 
-    Ok(neon_sdk_legacy::uses_vulkan(env, &classes)?)
+    Ok(if neon_sdk_legacy::uses_astatine(env, &classes)? {
+        Renderer::Astatine
+    } else if neon_sdk_legacy::uses_vulkan(env, &classes)? {
+        Renderer::Polydium
+    } else {
+        Renderer::OpenGl
+    })
 }
 
 fn display(env: &mut Env, name: &'static str) -> Result<u32, RenderError> {

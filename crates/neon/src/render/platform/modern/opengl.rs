@@ -29,6 +29,7 @@ pub(super) fn install(env: &mut Env) -> Result<(), RenderError> {
 
 fn screen(env: &mut Env, surface: &JObject) -> Result<Surface, RenderError> {
     Ok(Surface {
+        format: crate::render::gpu::FORMAT,
         target: ExternalRenderTarget::OpenGl { framebuffer: 0 },
         extent: extent(env, surface)?,
         layout: ExternalLayout::General,
@@ -45,6 +46,7 @@ pub(super) fn texture(env: &mut Env, view: &JObject) -> Result<Surface, RenderEr
         let id = call_method(env, &texture, &mappings.gl_texture_id, &[])?.i()?;
 
         Ok(Surface {
+            format: crate::render::gpu::FORMAT,
             target: ExternalRenderTarget::OpenGlTexture {
                 texture: id.max(0) as u32,
             },
