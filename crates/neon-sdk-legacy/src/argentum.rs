@@ -1,8 +1,8 @@
 use jni::Env;
-use neon_jvm::{GameClasses, JvmError, Member, Outcome, Value, call_method};
-use neon_sdk::{entity_highlight, has_entity_highlights, has_visible_blocks};
+use neon_jvm::{GameClasses, JvmError, Member, Outcome, Value};
+use neon_sdk::{has_entity_highlights, has_visible_blocks};
 
-use crate::{hooks::is_visible, mappings::Mappings};
+use crate::{highlight::is_highlighted, hooks::is_visible, mappings::Mappings};
 
 const INSTANCING_CLASS: &str = "dev.rdh.argentum.impl.render.entity.instancing.EntityInstancing";
 const CAPTURE_METHODS: [Member; 2] = [
@@ -111,17 +111,7 @@ pub(crate) fn render_highlighted_entities_immediately(
             capture,
             has_entity_highlights,
             move |env, invocation| {
-                let Some(Value::Object(entity)) = invocation.arguments().first() else {
-                    return Ok(Outcome::Proceed);
-                };
-
-                if entity.is_null() {
-                    return Ok(Outcome::Proceed);
-                }
-
-                let id = call_method(env, entity, get_entity_id, &[])?.i()?;
-
-                Ok(if entity_highlight(id).is_some() {
+                Ok(if is_highlighted(env, invocation, get_entity_id)? {
                     Outcome::Cancel
                 } else {
                     Outcome::Proceed
@@ -129,6 +119,38 @@ pub(crate) fn render_highlighted_entities_immediately(
             },
         );
     }
+
+    Ok(())
+}
+
+pub(crate) fn keep_highlighted_entities_visible(
+    env: &mut Env,
+    classes: &GameClasses,
+    get_entity_id: &'static Member,
+) -> Result<(), JvmError> {
+    const IS_ENTITY_VISIBLE: Member = Member::new(
+        "dev.rdh.argentum.impl.render.terrain.ArgentumWorldRenderer",
+        "isEntityVisible",
+        "(Lnet/minecraft/unmapped/C_42232651;)Z",
+    );
+
+    if !classes.exists(env, IS_ENTITY_VISIBLE.class)? {
+        return Ok(());
+    }
+
+    let _ = neon_jvm::hook_guarded(
+        env,
+        classes,
+        &IS_ENTITY_VISIBLE,
+        has_entity_highlights,
+        move |env, invocation| {
+            Ok(if is_highlighted(env, invocation, get_entity_id)? {
+                Outcome::Return(Value::Boolean(true))
+            } else {
+                Outcome::Proceed
+            })
+        },
+    );
 
     Ok(())
 }

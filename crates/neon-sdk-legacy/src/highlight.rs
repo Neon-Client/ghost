@@ -140,6 +140,8 @@ pub(crate) fn install(
     }
 
     argentum::render_highlighted_entities_immediately(env, classes, &mappings.get_entity_id)?;
+    argentum::keep_highlighted_entities_visible(env, classes, &mappings.get_entity_id)?;
+    labymod::keep_highlighted_entities_visible(env, classes, &mappings.get_entity_id)?;
 
     for target in mappings.mask_hooks {
         install_mask_hook(env, classes, target, &mappings.get_entity_id)?;
@@ -185,6 +187,24 @@ pub(crate) fn install(
     }
 
     Ok(())
+}
+
+pub(crate) fn is_highlighted<'local>(
+    env: &mut Env<'local>,
+    invocation: &Invocation<'local>,
+    get_entity_id: &Member,
+) -> Result<bool, JvmError> {
+    let Some(Value::Object(entity)) = invocation.arguments().first() else {
+        return Ok(false);
+    };
+
+    if entity.is_null() {
+        return Ok(false);
+    }
+
+    let id = call_method(env, entity, get_entity_id, &[])?.i()?;
+
+    Ok(entity_highlight(id).is_some())
 }
 
 fn install_entity_tracker(
